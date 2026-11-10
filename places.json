@@ -81,7 +81,8 @@
     "guide": "Bib Gourmand",
     "featured": false,
     "photo": "https://assets.st-note.com/img/1780837359-JtPna59BC4TzdOxHLR2UNFuv.png?width=1200",
-    "credit": "https://note.com/fuyumi_vt2025/n/n48127e4cb279"
+    "credit": "https://note.com/fuyumi_vt2025/n/n48127e4cb279",
+    "cuisine": "Northern Vietnamese"
   },
   {
     "id": "bun",
@@ -123,7 +124,8 @@
     "guide": "",
     "featured": false,
     "photo": "https://down-vn.img.susercontent.com/vn-11134513-7r98o-lsv0zwf33ves0b%40resize_ss640x400",
-    "credit": "https://www.foody.vn/ho-chi-minh/little-hanoi-egg-coffee-yersin"
+    "credit": "https://www.foody.vn/ho-chi-minh/little-hanoi-egg-coffee-yersin",
+    "cuisine": "Northern Vietnamese"
   },
   {
     "id": "chay-garden",
@@ -460,5 +462,53 @@
     "featured": false,
     "photo": "https://static.wixstatic.com/media/69e2df_66f079d1d2fb4fcdb57b06cc0752401e~mv2.jpg/v1/fill/w_1000%2Ch_781%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01/69e2df_66f079d1d2fb4fcdb57b06cc0752401e~mv2.jpg",
     "credit": "https://www.starkitchen-vietnam-gift.com/post/%E3%80%90%E3%83%9B%E3%83%BC%E3%83%81%E3%83%9F%E3%83%B3%E3%80%91%E3%83%9F%E3%82%B7%E3%83%A5%E3%83%A9%E3%83%B3%E6%8E%B2%E8%BC%89%E3%81%AE%E7%B5%B6%E5%93%81%E3%83%95%E3%82%A9%E3%83%BC%EF%BC%81%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%AB%E6%84%9F%E3%82%82%E6%A5%BD%E3%81%97%E3%82%81%E3%82%8B%E3%80%8Cph%E1%BB%9F-h%C6%B0%C6%A1ng-b%C3%ACnh%E3%80%8D"
+  },
+  {
+    "id": "bun-cha-145",
+    "name": "Bún Chả 145",
+    "area": "Bùi Viện",
+    "category": "Noodles",
+    "address": "145 Bùi Viện",
+    "summary": "Hà Nội-style grilled pork with rice vermicelli, herbs, and dipping broth.",
+    "order": "Order bún chả with a fried spring roll.",
+    "source": "https://vnguide.vn/restaurant/bun-cha-145",
+    "cuisine": "Northern Vietnamese",
+    "photo": "https://goldmichellehhh.com/wp-content/uploads/2023/11/%E8%83%A1%E5%BF%97%E6%98%8E-%E5%BF%85%E5%90%83-%E9%A4%90%E5%BB%B3%E6%8E%A8%E8%96%A6-Bun-Cha-145-ptt-dcard-1024x768.jpg",
+    "credit": "https://goldmichellehhh.com/%E8%B6%8A%E5%8D%97%E8%87%AA%E7%94%B1%E8%A1%8C-%E8%83%A1%E5%BF%97%E6%98%8E%E9%A4%90%E5%BB%B3%E6%8E%A8%E8%96%A6-%E8%8C%83%E4%BA%94%E8%80%81%E8%A1%97%E5%85%A7%E7%9A%84%E9%A9%9A/"
+  },
+  {
+    "id": "bun-dau-a-chanh-binh-thanh",
+    "name": "Bún Đậu Mắm Tôm A Chảnh",
+    "area": "Bình Thạnh",
+    "category": "Street food",
+    "address": "87 Xô Viết Nghệ Tĩnh",
+    "summary": "Hà Nội-style vermicelli platter with fried tofu and herbs.",
+    "order": "Order bún đậu thập cẩm with mắm tôm on the side.",
+    "source": "https://www.greensm.com/vn-vi/news/bun-dau-mam-tom-binh-thanh",
+    "cuisine": "Northern Vietnamese"
+  },
+  {
+    "id": "pho-thin-yersin",
+    "name": "Phở Thìn 13 Lò Đúc (Yersin)",
+    "area": "Yersin",
+    "category": "Noodles",
+    "address": "138 Yersin",
+    "summary": "Hà Nội-style phở with stir-fried beef.",
+    "order": "Order phở bò tái lăn with scallions.",
+    "source": "https://www.foody.vn/ho-chi-minh/pho-thin-13-lo-duc-yersin",
+    "cuisine": "Northern Vietnamese"
+  },
+  {
+    "id": "cha-ca-la-vong-ho-xuan-huong",
+    "name": "Chả Cá Lã Vọng",
+    "area": "Hồ Xuân Hương",
+    "category": "Sit-down",
+    "address": "7 Hồ Xuân Hương",
+    "summary": "Hà Nội-style turmeric fish with dill and scallions.",
+    "order": "Order chả cá with vermicelli and herbs.",
+    "source": "https://www.starkitchen-vietnam-gift.com/post/ho-chi-minh-cha-ca-la-vong",
+    "cuisine": "Northern Vietnamese",
+    "photo": "https://static.wixstatic.com/media/69e2df_39316572d7fc43989392e9a5e076a21b~mv2.jpg/v1/fill/w_980%2Ch_623%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/69e2df_39316572d7fc43989392e9a5e076a21b~mv2.jpg",
+    "credit": "https://www.starkitchen-vietnam-gift.com/post/ho-chi-minh-cha-ca-la-vong"
   }
 ]
