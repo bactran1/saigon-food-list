@@ -1,7 +1,7 @@
 # Saigon Food List
 
 A private, shared food checklist for a Hồ Chí Minh City trip. The starter guide
-includes 33 places, food photos with source links, suggested orders, and map
+includes 37 places, food photos with source links, suggested orders, and map
 links. Save favorites, check off visits, record a 1–5 rating, and leave notes.
 The next-stop suggestion picks an unvisited saved spot first, then an unvisited
 editorial pick. Everyone opening the same instance shares one checklist.
@@ -49,6 +49,8 @@ guide recognition and are separate from personal ratings.
 To update the seeded catalog, edit `places.json` and rebuild. Keep existing IDs
 to retain their checklist state. Check current hours and branches in Maps before
 heading out.
+
+Use the **Northern Vietnamese** cuisine filter to find Hanoi-style dishes.
 
 ## Automatic updates on a Debian Proxmox LXC
 
