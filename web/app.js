@@ -73,6 +73,7 @@ function card(place) {
   body.append(element('p', place.category + ' / ' + place.area, 'eyebrow'),
               element('h3', place.name));
   if (place.address) body.append(element('p', place.address, 'address'));
+  if (place.cuisine) body.append(element('p', place.cuisine, 'eyebrow'));
   if (place.guide) body.append(element('span', place.guide, 'guide'));
   if (place.summary) body.append(element('p', place.summary));
   if (place.order) {
@@ -143,11 +144,13 @@ function render() {
     trip.places.find(place => place.featured && !trip.state[place.id]?.visited);
   byId('next').textContent = next ? 'Try next · ' + next.name : 'Add another spot to keep exploring.';
   const search = normalize(byId('search').value.trim());
+  const cuisine = byId('cuisine').value;
   const category = byId('category').value;
   const matches = trip.places.filter(place => {
     const state = trip.state[place.id] || {};
     return (view === 'all' || state[view]) && (!category || place.category === category) &&
-      normalize([place.name, place.area, place.category, place.order, place.address].join(' ')).includes(search);
+      (!cuisine || place.cuisine === cuisine) &&
+      normalize([place.name, place.area, place.category, place.order, place.address, place.cuisine].join(' ')).includes(search);
   });
   byId('heading').textContent = titles[view];
   byId('count').textContent = matches.length + (matches.length === 1 ? ' spot' : ' spots');
@@ -169,6 +172,7 @@ for (const name of categories) {
 document.querySelectorAll('[data-view]').forEach(button => button.onclick = () => selectView(button));
 byId('search').oninput = render;
 byId('category').onchange = render;
+byId('cuisine').onchange = render;
 byId('add').onclick = () => byId('add-dialog').showModal();
 byId('close').onclick = () => byId('add-dialog').close();
 byId('add-form').onsubmit = async event => {
@@ -184,6 +188,7 @@ byId('add-form').onsubmit = async event => {
     trip = await api('/api/trip');
     byId('search').value = '';
     byId('category').value = '';
+    byId('cuisine').value = '';
     selectView(document.querySelector('[data-view=saved]'));
   } catch (error) {
     if (byId('add-dialog').open) byId('form-error').textContent = error.message;
