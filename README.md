@@ -1,7 +1,7 @@
 # Saigon Food List
 
 A private, shared food checklist for a Hồ Chí Minh City trip. The starter guide
-includes nine places, food photos with source links, suggested orders, and map
+includes 33 places, food photos with source links, suggested orders, and map
 links. Save favorites, check off visits, record a 1–5 rating, and leave notes.
 The next-stop suggestion picks an unvisited saved spot first, then an unvisited
 editorial pick. Everyone opening the same instance shares one checklist.
