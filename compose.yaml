@@ -1,0 +1,12 @@
+services:
+  saigon-food:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${HOST_PORT:-8088}:8080"
+    volumes:
+      - saigon-data:/data
+    environment:
+      APP_PASSWORD: "${APP_PASSWORD:-}"
+volumes:
+  saigon-data:
