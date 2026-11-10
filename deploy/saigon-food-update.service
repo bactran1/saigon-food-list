@@ -1,0 +1,11 @@
+[Unit]
+Description=Update Saigon Food List from GitHub main
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/saigon-food-list
+ExecStart=/bin/bash /opt/saigon-food-list/deploy/auto-update.sh /opt/saigon-food-list
+TimeoutStartSec=15min

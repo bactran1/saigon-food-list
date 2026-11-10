@@ -49,3 +49,39 @@ guide recognition and are separate from personal ratings.
 To update the seeded catalog, edit `places.json` and rebuild. Keep existing IDs
 to retain their checklist state. Check current hours and branches in Maps before
 heading out.
+
+## Automatic updates on a Debian Proxmox LXC
+
+The systemd timer checks GitHub `main` about every five minutes. The first run
+reconciles the installed checkout with Docker. Later runs rebuild only when
+the deployed commit changes. A failed build leaves the running container in
+place. A failed start or health check is logged and retried on the next poll.
+Compose runs in the existing checkout, preserving its project and data volume.
+
+Use an existing Git clone on `main` with noninteractive read access to GitHub
+as the service user (root by default). For the private repo, a read-only SSH
+deploy key is one option. Confirm access without a password prompt:
+
+```sh
+cd /opt/saigon-food-list
+GIT_TERMINAL_PROMPT=0 git ls-remote origin refs/heads/main
+```
+
+Run as root inside the LXC:
+
+```sh
+cd /opt/saigon-food-list
+install -m 0644 deploy/saigon-food-update.{service,timer} /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now saigon-food-update.timer
+systemctl start saigon-food-update.service
+systemctl list-timers saigon-food-update.timer
+journalctl -u saigon-food-update.service -n 50 --no-pager
+```
+
+If your clone lives elsewhere, edit the installed service's
+`WorkingDirectory` and both path arguments on `ExecStart` before enabling the
+timer. Use the same Compose project as your existing deployment. For a
+ZIP-based deployment, back up the data volume and migrate to a Git checkout
+before enabling updates. If you edit the service or timer in the repository,
+reinstall the unit files and run `systemctl daemon-reload`.
