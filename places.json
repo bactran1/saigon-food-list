@@ -1,7 +1,7 @@
 [
   {
     "id": "xeo",
-    "name": "Bánh Xèo 46A",
+    "name": "Bánh xèo 46A",
     "area": "Tân Định · former D1",
     "category": "Street food",
     "address": "46 Đinh Công Tráng",
@@ -15,7 +15,7 @@
   },
   {
     "id": "rice",
-    "name": "Cơm Tấm Ba Ghiền",
+    "name": "Cơm tấm Ba Ghiền",
     "area": "Phú Nhuận",
     "category": "Rice plates",
     "address": "84 Đặng Văn Ngữ",
@@ -29,7 +29,7 @@
   },
   {
     "id": "mi",
-    "name": "Bánh Mì Huỳnh Hoa",
+    "name": "Bánh mì Huỳnh Hoa",
     "area": "Central Saigon · former D1",
     "category": "Street food",
     "address": "26 Lê Thị Riêng",
@@ -43,7 +43,7 @@
   },
   {
     "id": "pho",
-    "name": "Phở Miến Gà Kỳ Đồng",
+    "name": "Phở miến gà Kỳ Đồng",
     "area": "Kỳ Đồng · former D3",
     "category": "Noodles",
     "address": "14/5 Kỳ Đồng",
@@ -71,7 +71,7 @@
   },
   {
     "id": "cuon",
-    "name": "Bánh Cuốn Tây Hồ 127",
+    "name": "Bánh cuốn Tây Hồ 127",
     "area": "Tân Định · former D1",
     "category": "Street food",
     "address": "127 Đinh Tiên Hoàng",
@@ -86,7 +86,7 @@
   },
   {
     "id": "bun",
-    "name": "Bún Bò Huế 14B",
+    "name": "Bún bò Huế 14B",
     "area": "Central Saigon · former D1",
     "category": "Noodles",
     "address": "14B Nguyễn Thị Nghĩa",
@@ -114,7 +114,7 @@
   },
   {
     "id": "egg",
-    "name": "Little HaNoi Egg Coffee",
+    "name": "Little Hà Nội Egg Coffee",
     "area": "Yersin · former D1",
     "category": "Coffee & sweets",
     "address": "119/5 Yersin",
@@ -158,7 +158,7 @@
   {
     "id": "st25-by-koto",
     "name": "ST25 by KOTO",
-    "area": "Saigon Ward",
+    "area": "Sài Gòn",
     "category": "Sit-down",
     "address": "2F Sofitel Saigon Plaza, 17 Lê Duẩn",
     "summary": "Contemporary Vietnamese cooking with rice dishes and an open kitchen.",
@@ -186,7 +186,7 @@
   {
     "id": "vietnam-house",
     "name": "Vietnam House",
-    "area": "Saigon Ward",
+    "area": "Sài Gòn",
     "category": "Sit-down",
     "address": "93–97 Đồng Khởi",
     "summary": "Modern Vietnamese cooking in a colonial-era building.",
@@ -200,7 +200,7 @@
   {
     "id": "anan-saigon",
     "name": "Ănăn Saigon",
-    "area": "Saigon Ward",
+    "area": "Sài Gòn",
     "category": "Sit-down",
     "address": "89 Tôn Thất Đạm",
     "summary": "A market-street dining room with contemporary takes on Vietnamese street food.",
@@ -242,7 +242,7 @@
   {
     "id": "pho-phuong",
     "name": "Phở Phượng",
-    "area": "Saigon Ward",
+    "area": "Sài Gòn",
     "category": "Noodles",
     "address": "25 Hoàng Sa",
     "summary": "Beef phở with fresh herbs and a choice of cuts.",
@@ -256,7 +256,7 @@
   {
     "id": "tiem-com-tho-chuyen-ky",
     "name": "Tiệm Cơm Thố Chuyên Ký",
-    "area": "Saigon Ward",
+    "area": "Sài Gòn",
     "category": "Rice plates",
     "address": "67 Tôn Thất Đạm",
     "summary": "A longstanding Cantonese-Vietnamese shop for steamed rice bowls and soup.",
@@ -284,7 +284,7 @@
   {
     "id": "pho-minh",
     "name": "Phở Minh (Sài Gòn)",
-    "area": "Saigon Ward",
+    "area": "Sài Gòn",
     "category": "Noodles",
     "address": "63/6 Pasteur",
     "summary": "An early-morning beef phở stop tucked off Pasteur Street.",
@@ -354,7 +354,7 @@
   {
     "id": "hoa-tuc",
     "name": "Hoa Túc (Sài Gòn)",
-    "area": "Saigon Ward",
+    "area": "Sài Gòn",
     "category": "Sit-down",
     "address": "74/7 Hai Bà Trưng",
     "summary": "A courtyard restaurant serving contemporary Vietnamese dishes.",
@@ -424,7 +424,7 @@
   {
     "id": "thuy-94-cu",
     "name": "Thúy 94 Cũ",
-    "area": "Saigon Ward",
+    "area": "Sài Gòn",
     "category": "Seafood",
     "address": "84 Đinh Tiên Hoàng",
     "summary": "A crab specialist with soups, spring rolls and fried seafood.",
