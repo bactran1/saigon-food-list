@@ -11,3 +11,45 @@
   text-transform: none;
   letter-spacing: 0.04em;
 }
+
+.photo-track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.photo-track::-webkit-scrollbar { display: none; }
+.photo-track:focus-visible { outline-offset: -4px; }
+.photo-slide {
+  position: relative;
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+.photo-slide img { inset: 0; }
+.photo-arrow, .photo-count {
+  position: absolute;
+  background: var(--paper);
+  color: var(--ink);
+}
+.photo-arrow {
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.photo-arrow:first-of-type { left: 8px; }
+.photo-arrow:last-of-type { right: 8px; }
+.photo-count {
+  top: 8px;
+  right: 8px;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: .75rem;
+  pointer-events: none;
+}

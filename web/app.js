@@ -49,25 +49,71 @@ async function change(id, field, value, control, refresh = true) {
   }
 }
 
+function photoGallery(place) {
+  const visual = element('div', '', 'visual');
+  const photos = [place.photo && {url: place.photo, credit: place.credit},
+    ...(place.photos || [])].filter(Boolean);
+  if (!photos.length) photos.push({url: '/dish.svg'});
+
+  const track = element('div', '', 'photo-track');
+  visual.append(track);
+  photos.forEach((photo, index) => {
+    const slide = element('div', '', 'photo-slide');
+    const image = element('img');
+    image.loading = 'lazy';
+    image.alt = photo.url === '/dish.svg' ? '' : place.name + ' — photo ' + (index + 1);
+    image.addEventListener('error', () => {
+      image.alt = '';
+      image.src = '/dish.svg';
+      slide.querySelector('.credit')?.remove();
+    }, {once: true});
+    image.src = photo.url;
+    slide.append(image);
+    if (photo.credit) {
+      const credit = link('Photo source', photo.credit);
+      credit.className = 'credit';
+      slide.append(credit);
+    }
+    track.append(slide);
+  });
+  if (photos.length === 1) return visual;
+
+  track.tabIndex = 0;
+  track.setAttribute('role', 'region');
+  track.setAttribute('aria-label', 'Photos of ' + place.name);
+  const count = element('span', '1 / ' + photos.length, 'photo-count');
+  count.setAttribute('aria-live', 'polite');
+  const current = () => Math.round(track.scrollLeft / (track.clientWidth || 1));
+  function move(direction) {
+    const next = (current() + direction + photos.length) % photos.length;
+    track.scrollTo({left: next * track.clientWidth});
+  }
+  track.addEventListener('scroll', () => {
+    const label = (current() + 1) + ' / ' + photos.length;
+    if (count.textContent !== label) count.textContent = label;
+  }, {passive: true});
+  track.addEventListener('keydown', event => {
+    if (event.target !== track || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    move(event.key === 'ArrowLeft' ? -1 : 1);
+  });
+  for (const [direction, symbol, label] of [
+    [-1, '‹', 'Previous photo'], [1, '›', 'Next photo']
+  ]) {
+    const button = element('button', symbol, 'photo-arrow');
+    button.type = 'button';
+    button.setAttribute('aria-label', label);
+    button.onclick = () => move(direction);
+    visual.append(button);
+  }
+  visual.append(count);
+  return visual;
+}
+
 function card(place) {
   const state = trip.state[place.id] || {};
   const article = element('article', '', 'card');
-  const visual = element('div', '', 'visual');
-  const image = element('img');
-  image.loading = 'lazy';
-  image.alt = place.photo ? place.name : '';
-  image.addEventListener('error', () => {
-    image.alt = '';
-    image.src = '/dish.svg';
-    visual.querySelector('.credit')?.remove();
-  }, {once: true});
-  image.src = place.photo || '/dish.svg';
-  visual.append(image);
-  if (place.credit) {
-    const credit = link('Photo source', place.credit);
-    credit.className = 'credit';
-    visual.append(credit);
-  }
+  const visual = photoGallery(place);
   if (place.featured) visual.append(element('span', 'TRIP PICK', 'ribbon'));
   const body = element('div', '', 'card-body');
   body.append(element('p', place.category + ' / ' + place.area, 'eyebrow'),

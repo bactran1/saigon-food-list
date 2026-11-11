@@ -11,7 +11,13 @@
     "guide": "MICHELIN listed",
     "featured": true,
     "photo": "https://vstatic.vietnam.vn/vietnam/resource/IMAGE/2025/1/19/b8a564186df6432da671e038a72e95fe",
-    "credit": "https://www.vietnam.vn/en/thuong-thuc-mon-banh-xeo-noi-tieng-o-tp-ho-chi-minh-duoc-michelin-xuong-ten"
+    "credit": "https://www.vietnam.vn/en/thuong-thuc-mon-banh-xeo-noi-tieng-o-tp-ho-chi-minh-duoc-michelin-xuong-ten",
+    "photos": [
+      {
+        "url": "https://assets.st-note.com/img/1684392314032-7KIvoEgwXc.jpg?width=1200",
+        "credit": "https://note.com/imocos/n/n631ab49e4f74"
+      }
+    ]
   },
   {
     "id": "rice",
@@ -25,7 +31,13 @@
     "guide": "Bib Gourmand",
     "featured": true,
     "photo": "https://prod-pics.guide.michelin.com/api/public/content/bb25266a6f7d426fb6b8df17a6500dab.jpeg?format=webp&h=500&w=500",
-    "credit": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/com-tam-ba-ghien"
+    "credit": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/com-tam-ba-ghien",
+    "photos": [
+      {
+        "url": "https://kimtravel.com/wp-content/uploads/2018/08/Broken-rice-Ba-Ghien-1-e1534863563132.jpg",
+        "credit": "https://kimtravel.com/satisfy-appetite-best-restaurants-phu-nhuan-district/"
+      }
+    ]
   },
   {
     "id": "mi",
@@ -39,7 +51,13 @@
     "guide": "",
     "featured": true,
     "photo": "https://galatourist.com/pic/blog/images/vietnam-travel-guide/saigon-travel-guide/best-resto-saigon/740-banh-mi-huynh-hoa.jpg",
-    "credit": "https://galatourist.com/restaurants-in-hochiminh-city-saigon.htm"
+    "credit": "https://galatourist.com/restaurants-in-hochiminh-city-saigon.htm",
+    "photos": [
+      {
+        "url": "https://img3.restaurantguru.com/c910-Restaurant-Banh-Mi-Huynh-Hoa-interior.jpg",
+        "credit": "https://restaurantguru.com/Banh-Mi-Huynh-Hoa-Ho-Chi-Minh-City"
+      }
+    ]
   },
   {
     "id": "pho",
@@ -53,7 +71,13 @@
     "guide": "MICHELIN listed",
     "featured": true,
     "photo": "https://cafefcdn.com/203337114487263232/2023/7/5/photo-5-1688525675476593382540-1688543079422-16885430795661943570049.jpg",
-    "credit": "https://cafef.vn/quan-pho-mien-ga-duoc-michelin-vinh-danh-khach-dong-tu-sang-den-dem-188230705144621708.chn"
+    "credit": "https://cafef.vn/quan-pho-mien-ga-duoc-michelin-vinh-danh-khach-dong-tu-sang-den-dem-188230705144621708.chn",
+    "photos": [
+      {
+        "url": "https://cafefcdn.com/203337114487263232/2023/6/26/rni-films-img-bb59a54e-75c2-4801-a6dd-073ada4e6231-1687550382067277603007-1687746369223-1687746374349775931951-1687752223645-16877522241601166599823.jpg",
+        "credit": "https://cafef.vn/chu-tiem-mien-ga-ky-dong-vua-duoc-vinh-danh-michelin-thang-thung-tu-choi-ve-loi-don-gop-phan-giup-tiem-tro-thanh-top-1-noi-ban-mien-ga-nhieu-nhat-tphcm-188230626110515182.chn"
+      }
+    ]
   },
   {
     "id": "oc",
@@ -67,7 +91,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://cdnphoto.dantri.com.vn/zGozgaS9bscBEvEqQ0-l83O2I8E%3D/thumb_w/1920/2024/07/08/1cc3bd3044f1e6afbfe0-1720402287482.jpg?watermark=true",
-    "credit": "https://dantri.com.vn/du-lich/quan-oc-duoc-michelin-de-xuat-khach-tay-keo-den-un-un-khach-viet-che-dat-20240708131117681.htm"
+    "credit": "https://dantri.com.vn/du-lich/quan-oc-duoc-michelin-de-xuat-khach-tay-keo-den-un-un-khach-viet-che-dat-20240708131117681.htm",
+    "photos": [
+      {
+        "url": "https://cdnphoto.dantri.com.vn/hA7bIX66vRg04BIjLKmBARm1IOo%3D/thumb_w/680/2024/07/08/c0896c6b95aa37f46ebb-1720402287136.jpg?watermark=true",
+        "credit": "https://dantri.com.vn/du-lich/quan-oc-duoc-michelin-de-xuat-khach-tay-keo-den-un-un-khach-viet-che-dat-20240708131117681.htm"
+      }
+    ]
   },
   {
     "id": "cuon",
@@ -82,7 +112,13 @@
     "featured": false,
     "photo": "https://assets.st-note.com/img/1780837359-JtPna59BC4TzdOxHLR2UNFuv.png?width=1200",
     "credit": "https://note.com/fuyumi_vt2025/n/n48127e4cb279",
-    "cuisine": "Northern Vietnamese"
+    "cuisine": "Northern Vietnamese",
+    "photos": [
+      {
+        "url": "https://down-vn.img.susercontent.com/vn-11134513-7r98o-lstpoed4d1hg9e%40resize_ss640x400",
+        "credit": "https://www.foody.vn/ho-chi-minh/banh-cuon-tay-ho-dinh-tien-hoang"
+      }
+    ]
   },
   {
     "id": "bun",
@@ -96,7 +132,13 @@
     "guide": "Bib Gourmand",
     "featured": false,
     "photo": "https://d3h1lg3ksw6i6b.cloudfront.net/media/image/2024/08/14/f1222543a635437cab63c7efa6fe5b66_behind-the-bib-bun-bo-hue-14b_%286%29.jpg",
-    "credit": "https://guide.michelin.com/vn/en/article/dining-out/behind-the-bib-bun-bo-hue-14b"
+    "credit": "https://guide.michelin.com/vn/en/article/dining-out/behind-the-bib-bun-bo-hue-14b",
+    "photos": [
+      {
+        "url": "https://d3h1lg3ksw6i6b.cloudfront.net/media/image/2024/08/15/9c29cd86b5334fc288ead08727c320e0_behind-the-bib-bun-bo-hue-14b_%281%29.jpg",
+        "credit": "https://guide.michelin.com/kr/en/article/dining-out/behind-the-bib-bun-bo-hue-14b"
+      }
+    ]
   },
   {
     "id": "cuc",
@@ -110,7 +152,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://axwwgrkdco.cloudimg.io/v7/__gmpics3__/9a1e6bbbcdd045b2bbcb3036655ae89b.jpeg",
-    "credit": "https://guide.michelin.com/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/cuc-gach-quan"
+    "credit": "https://guide.michelin.com/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/cuc-gach-quan",
+    "photos": [
+      {
+        "url": "https://axwwgrkdco.cloudimg.io/v7/__gmpics3__/adf4f51d94be4a2a943e839f6479bdaa.jpeg?width=1000",
+        "credit": "https://guide.michelin.com/us/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/cuc-gach-quan"
+      }
+    ]
   },
   {
     "id": "egg",
@@ -125,7 +173,13 @@
     "featured": false,
     "photo": "https://down-vn.img.susercontent.com/vn-11134513-7r98o-lsv0zwf33ves0b%40resize_ss640x400",
     "credit": "https://www.foody.vn/ho-chi-minh/little-hanoi-egg-coffee-yersin",
-    "cuisine": "Northern Vietnamese"
+    "cuisine": "Northern Vietnamese",
+    "photos": [
+      {
+        "url": "https://ak-d.tripcdn.com/images/1mi1n224x94ep3jyz1311.jpg?proc=source%2Ftrip",
+        "credit": "https://www.trip.com/moments/detail/ho-chi-minh-city-434-135137865/"
+      }
+    ]
   },
   {
     "id": "chay-garden",
@@ -139,7 +193,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://moitruongxaydungvn.vn/uploads/thumbs/4343e9cf071bd6458f0a_20230616181445942.jpg",
-    "credit": "https://moitruongxaydungvn.vn/am-thuc-chay-garden-tran-trong-nhung-gia-tri-song-thiet-yeu"
+    "credit": "https://moitruongxaydungvn.vn/am-thuc-chay-garden-tran-trong-nhung-gia-tri-song-thiet-yeu",
+    "photos": [
+      {
+        "url": "https://storage.googleapis.com/public-tripi/food/img/2701rj/182765171_885375932193536_7612503708517571036_n.jpg",
+        "credit": "https://table.mytour.vn/chi-tiet-nha-hang/7883-chay-garden-vegetarian-restaurant-and-coffee.html"
+      }
+    ]
   },
   {
     "id": "bep-me-in-le-thanh-ton",
@@ -153,7 +213,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://danielfooddiary.com/wp-content/uploads/2024/03/bepmein13.jpg",
-    "credit": "https://danielfooddiary.com/2024/03/01/bepmein/"
+    "credit": "https://danielfooddiary.com/2024/03/01/bepmein/",
+    "photos": [
+      {
+        "url": "https://prod-pics.guide.michelin.com/api/public/content/aaa47dad9cb142debd2b149377c8bfb9.jpeg?format=webp&h=500&w=500",
+        "credit": "https://guide.michelin.com/us/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/bep-me-in-le-thanh-ton"
+      }
+    ]
   },
   {
     "id": "st25-by-koto",
@@ -167,7 +233,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://axwwgrkdco.cloudimg.io/v7/__gmpics3__/ed78d20e5bf04decb72871981229900d.jpeg?width=1000",
-    "credit": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/st25-by-koto"
+    "credit": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/st25-by-koto",
+    "photos": [
+      {
+        "url": "https://m.ahstatic.com/is/image/accorhotels/HCM_P_0003543%3A8by10?dpr=on%2C1.5&fmt=jpg&hei=418&icc=sRGB&iccEmbed=true&op_usm=1.75%2C0.3%2C2%2C0&qlt=80&resMode=sharp2&wid=335",
+        "credit": "https://sofitel.accor.com/en/hotels/2077/R003.restaurant.html"
+      }
+    ]
   },
   {
     "id": "madame-lam",
@@ -181,7 +253,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://cdn.vietnamisawesome.com/wp-content/uploads/2023/08/madame-lam-1.jpeg?class=ratio43",
-    "credit": "https://vietnamisawesome.com/restaurants/madame-lam/"
+    "credit": "https://vietnamisawesome.com/restaurants/madame-lam/",
+    "photos": [
+      {
+        "url": "https://cdn.pastaxi-manager.onepas.vn/content/uploads/articles/nguyenhuong/madamelam/Nha-hang-madame-lam-tran-ngoc-dien-0.jpg",
+        "credit": "https://pasgo.vn/nha-hang/madame-lam-tran-ngoc-dien-4773"
+      }
+    ]
   },
   {
     "id": "vietnam-house",
@@ -195,7 +273,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://image.phunuonline.com.vn/fckeditor/upload/2024/20241112/images/cac-quan-ngon-moi-thay-dung-_561731393666.jpg",
-    "credit": "https://www.phunuonline.com.vn/nhung-nha-hang-mon-viet-sang-trong-va-am-cung-cho-dip-hop-mat-20-11-a1534021.html"
+    "credit": "https://www.phunuonline.com.vn/nhung-nha-hang-mon-viet-sang-trong-va-am-cung-cho-dip-hop-mat-20-11-a1534021.html",
+    "photos": [
+      {
+        "url": "https://wanderon-images.gumlet.io/gallery/new/2025/08/08/1754659432619-how-to-reach-vietnam-house-restaurant.webp",
+        "credit": "https://wanderon.in/blogs/vietnam-house-restaurant"
+      }
+    ]
   },
   {
     "id": "anan-saigon",
@@ -209,7 +293,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://statics.vinpearl.com/michelin-star-restaurants-ho-chi-minh-01_1688640932.jpg",
-    "credit": "https://vinpearl.com/en/michelin-star-restaurants-ho-chi-minh"
+    "credit": "https://vinpearl.com/en/michelin-star-restaurants-ho-chi-minh",
+    "photos": [
+      {
+        "url": "https://cdn.tgdd.vn/Files/2023/06/10/1533807/co-gi-trong-4-nha-hang-viet-duoc-gan-sao-michelin-danh-gia-202306101951136241.jpg",
+        "credit": "https://www.bachhoaxanh.com/kinh-nghiem-hay/co-gi-trong-4-nha-hang-viet-duoc-gan-sao-michelin-danh-gia-1533807"
+      }
+    ]
   },
   {
     "id": "bo-kho-ganh",
@@ -223,7 +313,13 @@
     "guide": "MICHELIN listed",
     "featured": true,
     "photo": "https://prod-pics.guide.michelin.com/api/public/content/5318677c6c2d4d07956edbe5013a7e21.jpeg?format=webp&h=500&w=500",
-    "credit": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/bo-kho-ganh"
+    "credit": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/bo-kho-ganh",
+    "photos": [
+      {
+        "url": "https://down-vn.img.susercontent.com/vn-11134259-7r98o-lwc2npo4aymzae%40resize_w800",
+        "credit": "https://www.foody.vn/ho-chi-minh/bo-kho-ganh-chung-cu-ngo-gia-tu"
+      }
+    ]
   },
   {
     "id": "bun-rieu-yen",
@@ -237,7 +333,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://media.urbanistnetwork.com/saigoneer/article-images/2023/11/03/bunrieu/35b.jpg",
-    "credit": "https://saigoneer.com/saigon-street-food-restaurants/26638-h%E1%BA%BBm-gems-it-s-impossible-to-resist-b%C3%BAn-ri%C3%AAu-c%C3%B4-y%E1%BA%BFn-s-crispy-fried-tofu"
+    "credit": "https://saigoneer.com/saigon-street-food-restaurants/26638-h%E1%BA%BBm-gems-it-s-impossible-to-resist-b%C3%BAn-ri%C3%AAu-c%C3%B4-y%E1%BA%BFn-s-crispy-fried-tofu",
+    "photos": [
+      {
+        "url": "https://prod-pics.guide.michelin.com/api/public/content/0002d1d95ab54e489b791d5d3984731c.jpeg?format=webp&h=500&w=500",
+        "credit": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/bun-rieu-yen"
+      }
+    ]
   },
   {
     "id": "pho-phuong",
@@ -251,7 +353,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://prod-pics.guide.michelin.com/api/public/content/9e38a5c1a12644e892f63fd5247b6a9c.jpeg?format=webp&h=500&w=500",
-    "credit": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/pho-phuong"
+    "credit": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/pho-phuong",
+    "photos": [
+      {
+        "url": "https://saigonvibes.com/wp-content/uploads/2025/09/unnamed-54-1-768x576.jpg",
+        "credit": "https://saigonvibes.com/foods/pho-phuong-from-a-humble-eatery-to-michelin-recognition/?srsltid=AfmBOorFtBbL3HnK8i2JPymTGfpIUAvW6kV4FWvJO30VNKm828SqwJ8f"
+      }
+    ]
   },
   {
     "id": "tiem-com-tho-chuyen-ky",
@@ -265,7 +373,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://afamilycdn.com/150157425591193600/2024/10/5/chuyen-ky-1-22504446-1728091342202-1728091342986384667774-1728102309544-17281023097001957093708.jpg",
-    "credit": "https://afamily.vn/cam-60-nghin-dong-thuong-thuc-com-tho-o-tphcm-duoc-michelin-goi-ten-2024100511270682.chn"
+    "credit": "https://afamily.vn/cam-60-nghin-dong-thuong-thuc-com-tho-o-tphcm-duoc-michelin-goi-ten-2024100511270682.chn",
+    "photos": [
+      {
+        "url": "https://afamilycdn.com/150157425591193600/2024/10/5/chuyen-ky-4-22513610-1728091343474-17280913435901576328050-1728102310251-17281023103301188576360.jpg",
+        "credit": "https://afamily.vn/cam-60-nghin-dong-thuong-thuc-com-tho-o-tphcm-duoc-michelin-goi-ten-2024100511270682.chn"
+      }
+    ]
   },
   {
     "id": "banh-canh-cua-ba-ba",
@@ -279,7 +393,13 @@
     "guide": "MICHELIN listed",
     "featured": true,
     "photo": "https://img.mservice.com.vn/common/u/2e02fb5fe4f64fb55bc713540643c6f8eae702d101cea8c59afc49cfc505fc37/c8471a03-318b-4ad8-9489-2c0a403250fbivys5lod.jpg",
-    "credit": "https://www.momo.vn/page/9818634"
+    "credit": "https://www.momo.vn/page/9818634",
+    "photos": [
+      {
+        "url": "https://cdn.angiday.me/content/e616577456b2cc5fae18f930ea7d277d.jpg",
+        "credit": "https://angiday.me/banh-canh-cua-ba-ba"
+      }
+    ]
   },
   {
     "id": "pho-minh",
@@ -293,7 +413,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://mia.vn/media/uploads/blog-du-lich/pho-minh-2-1720015378.jpg",
-    "credit": "https://mia.vn/cam-nang-du-lich/quan-ngon-pho-minh-sai-gon-16016"
+    "credit": "https://mia.vn/cam-nang-du-lich/quan-ngon-pho-minh-sai-gon-16016",
+    "photos": [
+      {
+        "url": "https://statics.didau.com/image/2025/12/31/1c7e6591ef4447daabbc8ec365718e96.png",
+        "credit": "https://didau.com/pho-minh-noi-luu-giu-ky-uc-cua-nhieu-the-he-nguoi-sai-gon"
+      }
+    ]
   },
   {
     "id": "hum-garden",
@@ -307,7 +433,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://axwwgrkdco.cloudimg.io/v7/__gmpics3__/da3e91cfabba47b9a6569e725156aa36.jpg?width=1000",
-    "credit": "https://guide.michelin.com/us/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/hum-garden"
+    "credit": "https://guide.michelin.com/us/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/hum-garden",
+    "photos": [
+      {
+        "url": "https://axwwgrkdco.cloudimg.io/v7/__gmpics3__/f1b9fc1401e7438c85d498ae740453b6.jpeg",
+        "credit": "https://guide.michelin.com/ph/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/hum-garden"
+      }
+    ]
   },
   {
     "id": "quan-an-ngu-binh",
@@ -321,7 +453,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://mia.vn/media/uploads/blog-du-lich/quan-hue-ngu-binh-1753749313.jpg",
-    "credit": "https://mia.vn/cam-nang-du-lich/diem-danh-quan-hue-ngon-nhat-18967"
+    "credit": "https://mia.vn/cam-nang-du-lich/diem-danh-quan-hue-ngon-nhat-18967",
+    "photos": [
+      {
+        "url": "https://menu.restaurantguru.com/m2/Quan-an-Ngu-Binh-menu-1.jpg",
+        "credit": "https://restaurantguru.com/Quan-Ngu-Binh-Ho-Chi-Minh-City/menu"
+      }
+    ]
   },
   {
     "id": "ba-co-loc-coc",
@@ -335,7 +473,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://sgtt.thesaigontimes.vn/wp-content/uploads/2025/01/ATM_Bacoloccoc_ha.jpeg",
-    "credit": "https://sgtt.thesaigontimes.vn/da-dang-mon-oc-tai-ba-co-loc-coc-michelin-selected/"
+    "credit": "https://sgtt.thesaigontimes.vn/da-dang-mon-oc-tai-ba-co-loc-coc-michelin-selected/",
+    "photos": [
+      {
+        "url": "https://cdn.pastaxi-manager.onepas.vn/content/uploads/articles/nguyenhuong/bacoloccoctrancaovan/Nha-hang-ba-co-loc-tran-cao-van-12.jpg",
+        "credit": "https://pasgo.vn/nha-hang/nha-hang-ba-co-loc-coc-tran-cao-van-4647"
+      }
+    ]
   },
   {
     "id": "bun-bo-hue-co-nhu",
@@ -349,7 +493,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://canbepnho.com/wp-content/uploads/2023/02/Bun-bo-mo-noi-co-Nhu-3.jpg",
-    "credit": "https://canbepnho.com/bun-bo-mo-noi-co-nhu-co-mot-khong-hai-o-sai-gon/"
+    "credit": "https://canbepnho.com/bun-bo-mo-noi-co-nhu-co-mot-khong-hai-o-sai-gon/",
+    "photos": [
+      {
+        "url": "https://cafefcdn.com/203337114487263232/2024/7/5/batchdsc06283-17199988426641490240493-1720153214193-1720153214825793695061.jpg",
+        "credit": "https://cafef.vn/quan-bun-bo-mo-noi-o-sai-gon-sau-khi-duoc-michelin-goi-ten-khach-hang-phai-xep-hang-doi-den-luot-nguoi-nuoc-ngoai-cung-to-mo-ghe-an-thu-188240705112142478.chn"
+      }
+    ]
   },
   {
     "id": "hoa-tuc",
@@ -363,7 +513,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://prod-pics.guide.michelin.com/api/public/content/89b96bc0e7b74eac97c00be6fe7de7b6.jpeg?format=webp&h=500&w=500",
-    "credit": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/hoa-tuc"
+    "credit": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/hoa-tuc",
+    "photos": [
+      {
+        "url": "https://i.autoreserve.com/thumb/800x800/restaurant_image/image/065/570/190/65570190/0b9ca1ba-6680-41f1-9671-783d544023b1.jpg?format=webp",
+        "credit": "https://autoreserve.com/en/restaurants/1pMJ8tdmYx6GbHPmC23r"
+      }
+    ]
   },
   {
     "id": "xoi-ga-number-one",
@@ -377,7 +533,13 @@
     "guide": "MICHELIN listed",
     "featured": true,
     "photo": "https://sohanews.sohacdn.com/160588918557773824/2024/7/12/batchdsc06456-17206770067481890352257-1720758243263-1720758243747884118314.jpg",
-    "credit": "https://soha.vn/an-thu-tiem-xoi-kieu-bac-me-truyen-con-noi-giua-trung-tam-sai-gon-hang-chuc-nam-la-dia-chi-phai-den-voi-du-khach-nuoc-ngoai-chu-tiem-bat-mi-ve-cai-ten-doc-la-198240712112554989.htm"
+    "credit": "https://soha.vn/an-thu-tiem-xoi-kieu-bac-me-truyen-con-noi-giua-trung-tam-sai-gon-hang-chuc-nam-la-dia-chi-phai-den-voi-du-khach-nuoc-ngoai-chu-tiem-bat-mi-ve-cai-ten-doc-la-198240712112554989.htm",
+    "photos": [
+      {
+        "url": "https://cafefcdn.com/203337114487263232/2024/7/30/xoi-ga-7-11371843-1722345172969-17223451735492070262066.jpg",
+        "credit": "https://cafef.vn/cam-100-nghin-di-an-xoi-ga-number-one-canh-cho-ben-thanh-duoc-michelin-de-xuat-18824073020134921.chn"
+      }
+    ]
   },
   {
     "id": "pho-viet-nam-district-1",
@@ -391,7 +553,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://axwwgrkdco.cloudimg.io/v7/__gmpics3__/fd706dad546340faa5161ae1698c3676.png?h=500&org_if_sml=1&w=500",
-    "credit": "https://guide.michelin.com/kr/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/pho-viet-nam-district-1"
+    "credit": "https://guide.michelin.com/kr/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/pho-viet-nam-district-1",
+    "photos": [
+      {
+        "url": "https://cdn.tuoitre.vn/thumb_w/730/471584752817336320/2024/6/28/1000001935-17195800648671680211351.jpg",
+        "credit": "https://tuoitre.vn/quan-pho-viet-nam-o-quan-1-tiep-tuc-duoc-michelin-goi-ten-20240628183506245.htm"
+      }
+    ]
   },
   {
     "id": "bun-thit-nuong-hoang-van",
@@ -405,7 +573,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://cafefcdn.com/203337114487263232/2023/6/15/photo-2-16868327125671732639997-1686836277407-1686836277503866877258.jpg",
-    "credit": "https://cafef.vn/quan-bun-thit-nuong-binh-dan-o-tphcm-duoc-michelin-de-xuat-co-gi-dac-biet-188230615204030566.chn"
+    "credit": "https://cafef.vn/quan-bun-thit-nuong-binh-dan-o-tphcm-duoc-michelin-de-xuat-co-gi-dac-biet-188230615204030566.chn",
+    "photos": [
+      {
+        "url": "https://images2.thanhnien.vn/528068263637045248/2023/6/16/9473d7f60720d67e8f31-1686911981452479546941.jpg",
+        "credit": "https://thanhnien.vn/quan-bun-thit-nuong-duy-nhat-duoc-giai-michelin-o-tphcm-nhung-dieu-bat-ngo-185230616180106487.htm"
+      }
+    ]
   },
   {
     "id": "oc-dao",
@@ -419,7 +593,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://assets.st-note.com/img/1652265498422-43yjxqVdYY.jpg?fit=bounds&height=2000&quality=85&width=2000",
-    "credit": "https://note.com/imocos/n/n95ce6e18354a"
+    "credit": "https://note.com/imocos/n/n95ce6e18354a",
+    "photos": [
+      {
+        "url": "https://images2.thanhnien.vn/528068263637045248/2024/7/11/h2-172070738762296053523.jpg",
+        "credit": "https://thanhnien.vn/thoi-trang-tre/nhung-quan-oc-noi-tieng-tai-tphcm-an-mot-lan-se-nho-mai-185240711212623472.htm"
+      }
+    ]
   },
   {
     "id": "thuy-94-cu",
@@ -433,7 +613,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://tq2.mediacdn.vn/150157425591193600/2024/7/31/batchdsc07865-17224138310401480281650.jpg",
-    "credit": "https://toquoc.vn/quan-cua-noi-tieng-nhat-quan-1-nam-giu-bi-quyet-khien-khach-ca-trong-va-ngoai-nuoc-me-dam-suot-35-nam-chu-quan-bat-mi-ve-cai-ten-de-gay-nham-lan-20240801210255408.htm"
+    "credit": "https://toquoc.vn/quan-cua-noi-tieng-nhat-quan-1-nam-giu-bi-quyet-khien-khach-ca-trong-va-ngoai-nuoc-me-dam-suot-35-nam-chu-quan-bat-mi-ve-cai-ten-de-gay-nham-lan-20240801210255408.htm",
+    "photos": [
+      {
+        "url": "https://d1u7goitqk7klj.cloudfront.net/h2ahxi3bfecv9rhpl8s6j8zd64pp",
+        "credit": "https://www.hcm-cityguide.com/c/restaurants/s/vietnamese-cuisine/articles/1198"
+      }
+    ]
   },
   {
     "id": "co-lieng",
@@ -447,7 +633,13 @@
     "guide": "MICHELIN listed",
     "featured": true,
     "photo": "https://kenh14cdn.com/203336854389633024/2023/6/28/photo-5-1687949327483478272654.jpg",
-    "credit": "https://kenh14.vn/ghe-quan-bo-la-lot-duoc-michelin-de-xuat-khach-nuoc-ngoai-san-lung-20230628175102919.chn"
+    "credit": "https://kenh14.vn/ghe-quan-bo-la-lot-duoc-michelin-de-xuat-khach-nuoc-ngoai-san-lung-20230628175102919.chn",
+    "photos": [
+      {
+        "url": "https://attachment.momocdn.net/common/u/2e02fb5fe4f64fb55bc713540643c6f8eae702d101cea8c59afc49cfc505fc37/8405b9b2-e108-4006-a0d8-26046b2dd0f3cx9h9m81.jpeg",
+        "credit": "https://www.momo.vn/page/1052494"
+      }
+    ]
   },
   {
     "id": "pho-huong-binh",
@@ -461,7 +653,13 @@
     "guide": "MICHELIN listed",
     "featured": false,
     "photo": "https://static.wixstatic.com/media/69e2df_66f079d1d2fb4fcdb57b06cc0752401e~mv2.jpg/v1/fill/w_1000%2Ch_781%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01/69e2df_66f079d1d2fb4fcdb57b06cc0752401e~mv2.jpg",
-    "credit": "https://www.starkitchen-vietnam-gift.com/post/%E3%80%90%E3%83%9B%E3%83%BC%E3%83%81%E3%83%9F%E3%83%B3%E3%80%91%E3%83%9F%E3%82%B7%E3%83%A5%E3%83%A9%E3%83%B3%E6%8E%B2%E8%BC%89%E3%81%AE%E7%B5%B6%E5%93%81%E3%83%95%E3%82%A9%E3%83%BC%EF%BC%81%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%AB%E6%84%9F%E3%82%82%E6%A5%BD%E3%81%97%E3%82%81%E3%82%8B%E3%80%8Cph%E1%BB%9F-h%C6%B0%C6%A1ng-b%C3%ACnh%E3%80%8D"
+    "credit": "https://www.starkitchen-vietnam-gift.com/post/%E3%80%90%E3%83%9B%E3%83%BC%E3%83%81%E3%83%9F%E3%83%B3%E3%80%91%E3%83%9F%E3%82%B7%E3%83%A5%E3%83%A9%E3%83%B3%E6%8E%B2%E8%BC%89%E3%81%AE%E7%B5%B6%E5%93%81%E3%83%95%E3%82%A9%E3%83%BC%EF%BC%81%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%AB%E6%84%9F%E3%82%82%E6%A5%BD%E3%81%97%E3%82%81%E3%82%8B%E3%80%8Cph%E1%BB%9F-h%C6%B0%C6%A1ng-b%C3%ACnh%E3%80%8D",
+    "photos": [
+      {
+        "url": "https://toplist.vn/images/800px/pho-huong-binh-1287556.jpg",
+        "credit": "https://toplist.vn/top-list/quan-an-ngon-va-chat-luong-tai-duong-vo-thi-sau-tp-hcm-34937.htm"
+      }
+    ]
   },
   {
     "id": "bun-cha-145",
@@ -474,7 +672,13 @@
     "source": "https://vnguide.vn/restaurant/bun-cha-145",
     "cuisine": "Northern Vietnamese",
     "photo": "https://goldmichellehhh.com/wp-content/uploads/2023/11/%E8%83%A1%E5%BF%97%E6%98%8E-%E5%BF%85%E5%90%83-%E9%A4%90%E5%BB%B3%E6%8E%A8%E8%96%A6-Bun-Cha-145-ptt-dcard-1024x768.jpg",
-    "credit": "https://goldmichellehhh.com/%E8%B6%8A%E5%8D%97%E8%87%AA%E7%94%B1%E8%A1%8C-%E8%83%A1%E5%BF%97%E6%98%8E%E9%A4%90%E5%BB%B3%E6%8E%A8%E8%96%A6-%E8%8C%83%E4%BA%94%E8%80%81%E8%A1%97%E5%85%A7%E7%9A%84%E9%A9%9A/"
+    "credit": "https://goldmichellehhh.com/%E8%B6%8A%E5%8D%97%E8%87%AA%E7%94%B1%E8%A1%8C-%E8%83%A1%E5%BF%97%E6%98%8E%E9%A4%90%E5%BB%B3%E6%8E%A8%E8%96%A6-%E8%8C%83%E4%BA%94%E8%80%81%E8%A1%97%E5%85%A7%E7%9A%84%E9%A9%9A/",
+    "photos": [
+      {
+        "url": "https://cache3.travelfish.org/b/assets/2015/gallery/medium/gallery_foodlocation_medium_366_1501296703.jpg",
+        "credit": "https://www.travelfish.org/eatandmeet/vietnam/saigon_and_surrounds/ho_chi_minh_city/ho_chi_minh_city/eat"
+      }
+    ]
   },
   {
     "id": "bun-dau-a-chanh-binh-thanh",
@@ -485,7 +689,17 @@
     "summary": "Hà Nội-style vermicelli platter with fried tofu and herbs.",
     "order": "Order bún đậu thập cẩm with mắm tôm on the side.",
     "source": "https://www.greensm.com/vn-vi/news/bun-dau-mam-tom-binh-thanh",
-    "cuisine": "Northern Vietnamese"
+    "cuisine": "Northern Vietnamese",
+    "photos": [
+      {
+        "url": "https://image.phunuonline.com.vn/fckeditor/upload/2026/20260404/images/bun-dau-a-chanh.jpg_721775276568.jpg",
+        "credit": "https://www.phunuonline.com.vn/bo-tui-dia-chi-cac-mon-bun-bac-thanh-vi-cho-ngay-sai-gon-oi-a-a1579079.html"
+      },
+      {
+        "url": "https://static.hotdeal.vn/images/1553/1552510/500x500/351467-he-thong-bun-dau-a-chanh-hot-nhat-sai-gon-met-bun-dau-thap-cam-sieu-hap-dan-cho-o2-nguoi.jpg",
+        "credit": "https://www.hotdeal.vn/ho-chi-minh/nha-hang-viet-nhat-han-thai/he-thong-bun-dau-a-chanh-hot-nhat-sai-gon-met-bun-dau-thap-cam-sieu-hap-dan-cho-o2-nguoi-351467.html"
+      }
+    ]
   },
   {
     "id": "pho-thin-yersin",
@@ -496,7 +710,17 @@
     "summary": "Hà Nội-style phở with stir-fried beef.",
     "order": "Order phở bò tái lăn with scallions.",
     "source": "https://www.foody.vn/ho-chi-minh/pho-thin-13-lo-duc-yersin",
-    "cuisine": "Northern Vietnamese"
+    "cuisine": "Northern Vietnamese",
+    "photos": [
+      {
+        "url": "https://bizweb.dktcdn.net/100/479/802/files/348545617-131035389940892-1514980200638574495-n.jpg?v=1709796029895",
+        "credit": "https://phothinviet.vn/pho-thin-13-lo-duc-pho-ha-thanh-tai-hcm"
+      },
+      {
+        "url": "https://i.imgur.com/F7Iz9Fm.jpeg",
+        "credit": "https://diadiemanuong.net.vn/pho-thin-quan-1-62198/"
+      }
+    ]
   },
   {
     "id": "cha-ca-la-vong-ho-xuan-huong",
@@ -509,6 +733,12 @@
     "source": "https://www.starkitchen-vietnam-gift.com/post/ho-chi-minh-cha-ca-la-vong",
     "cuisine": "Northern Vietnamese",
     "photo": "https://static.wixstatic.com/media/69e2df_39316572d7fc43989392e9a5e076a21b~mv2.jpg/v1/fill/w_980%2Ch_623%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/69e2df_39316572d7fc43989392e9a5e076a21b~mv2.jpg",
-    "credit": "https://www.starkitchen-vietnam-gift.com/post/ho-chi-minh-cha-ca-la-vong"
+    "credit": "https://www.starkitchen-vietnam-gift.com/post/ho-chi-minh-cha-ca-la-vong",
+    "photos": [
+      {
+        "url": "https://static.wixstatic.com/media/69e2df_f7298dd65d3b46dc821daf9569894db3~mv2.jpg/v1/fill/w_568%2Ch_418%2Cal_c%2Cq_80%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/69e2df_f7298dd65d3b46dc821daf9569894db3~mv2.jpg",
+        "credit": "https://www.starkitchen-vietnam-gift.com/post/ho-chi-minh-cha-ca-la-vong"
+      }
+    ]
   }
 ]
