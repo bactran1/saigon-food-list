@@ -11,7 +11,7 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parent
 DB = Path(os.getenv("DATA_DIR", str(ROOT / "data"))) / "trip.sqlite3"
 PASSWORD = os.getenv("APP_PASSWORD", "")
-PLACES = json.loads((ROOT / "places.json").read_text())
+PLACES = json.loads((ROOT / "places.json").read_text(encoding="utf-8"))
 IDS = {place["id"] for place in PLACES}
 STATIC = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
           "/style.css": ("style.css", "text/css"), "/dish.svg": ("dish.svg", "image/svg+xml")}
