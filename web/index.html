@@ -114,6 +114,13 @@
       <button type="button" id="close" class="icon-btn" aria-label="Close">×</button>
     </div>
     <p class="dialog-hint">Add a recommendation, an Instagram find, or a place you walked past.</p>
+    <div class="import-row">
+      <label class="import-field">Paste a link — Instagram, Facebook, Yelp…
+        <input id="import-url" type="url" placeholder="https://www.instagram.com/p/…" maxlength="500" autocomplete="off">
+      </label>
+      <button id="import" class="secondary" type="button">✨ Import</button>
+    </div>
+    <p id="import-status" role="status"></p>
     <label>Place name<input name="name" required maxlength="120" placeholder="e.g. Phở Lily District 3"></label>
     <div class="form-row">
       <label>Neighborhood or address<input name="area" required maxlength="100" placeholder="e.g. District 1"></label>
@@ -121,7 +128,7 @@
     </div>
     <label>What to order<input name="order" maxlength="180" placeholder="The dish you'd get again"></label>
     <label>Why go?<textarea name="summary" maxlength="500" placeholder="One line on why it's worth it"></textarea></label>
-    <label>Source or Instagram URL<input name="source" type="url" placeholder="https://" maxlength="500"></label>
+    <label>Source link<input name="source" type="url" placeholder="https://" maxlength="500"></label>
     <label>Direct picture URL<input name="photo" type="url" placeholder="https://" maxlength="500"></label>
     <p id="form-error" role="alert"></p>
     <button class="primary" type="submit">Save to checklist</button>
