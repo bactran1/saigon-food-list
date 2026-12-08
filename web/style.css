@@ -203,7 +203,15 @@ h1 em{color:var(--red)}
 .pin.visited{background:var(--green)}
 .pin.saved{background:var(--red)}
 .pin.plain{background:var(--gold)}
-.popup{display:grid;gap:.2rem;font:14px/1.45 var(--font-ui);min-width:190px}
+/* Leaflet chrome follows the app theme in both modes */
+.leaflet-popup-content-wrapper{background:var(--white);color:var(--ink);border-radius:12px;box-shadow:var(--shadow-lift)}
+.leaflet-popup-tip{background:var(--white)}
+.leaflet-bar a{background:var(--white);color:var(--ink);border-color:var(--line)}
+.leaflet-bar a:hover{background:var(--paper)}
+.leaflet-control-attribution{background:color-mix(in srgb,var(--paper) 85%,transparent);color:var(--muted)}
+.leaflet-control-attribution a{color:var(--green)}
+
+.popup{display:grid;gap:.2rem;font:14px/1.45 var(--font-ui);min-width:190px;color:var(--ink)}
 .popup strong{font-size:1rem;line-height:1.25}
 .popup span{color:var(--muted);font-size:.78rem}
 .popup em{font-style:normal;font-size:.85rem}
@@ -212,6 +220,21 @@ h1 em{color:var(--red)}
   border-radius:999px;padding:.32rem .85rem;font-weight:700;font-size:.8rem;transition:all .15s;
 }
 .popup-open:hover{border-color:var(--green);color:var(--green);transform:translateY(-1px)}
+
+/* ————— Back to top ————— */
+.to-top{
+  position:fixed;right:clamp(14px,3vw,28px);bottom:clamp(14px,3vw,28px);z-index:50;
+  width:3rem;height:3rem;padding:0;display:grid;place-items:center;
+  border:1px solid var(--green);border-radius:999px;
+  background:var(--green);color:#fff;font-size:1.35rem;font-weight:800;line-height:1;
+  box-shadow:var(--shadow-lift);
+  opacity:0;visibility:hidden;transform:translateY(12px) scale(.9);
+  transition:opacity .25s,transform .25s,visibility .25s,filter .15s;
+}
+[data-theme=dark] .to-top{color:#10231a}
+.to-top.show{opacity:1;visibility:visible;transform:none}
+.to-top:hover{filter:brightness(1.1);transform:translateY(-2px)}
+.to-top:active{transform:translateY(0) scale(.95)}
 
 /* Address copy button */
 .address-row{display:flex;align-items:flex-start;gap:.45rem;width:100%}
@@ -444,4 +467,5 @@ dialog .primary{margin-top:.4rem;justify-self:stretch}
   .brand-text{font-size:.95rem}
   .primary{padding:.55rem .9rem;font-size:.9rem}
   .tabs button{padding:.45rem .7rem}
+  .to-top{width:2.7rem;height:2.7rem;font-size:1.2rem}
 }

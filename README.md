@@ -22,6 +22,8 @@ editorial pick. Everyone opening the same instance shares one checklist.
   fill in the name, address, description, and photo for you to confirm
 - 🗑 Remove button on every card — custom spots are deleted; catalog spots
   are hidden from your list (confirm prompt first)
+- Floating "back to top" button appears once you scroll past the hero
+- Map popups, zoom controls, and attribution follow the active theme
 - Polished photo galleries with dots, toasts, skeleton loading, and empty states
 - Full keyboard and screen-reader support, plus reduced-motion friendliness
 
