@@ -1,12 +1,18 @@
+/* Saigon Food List — front-end app */
 const byId = id => document.getElementById(id);
 const categories = ['Street food', 'Rice plates', 'Noodles', 'Seafood', 'Sit-down', 'Coffee & sweets', 'Other'];
-const titles = {all: 'Where to eat', saved: 'Trip checklist', visited: 'Places you visited'};
+const titles = {all: 'Where to eat', saved: 'Trip checklist', visited: 'Places you visited', rated: 'Top rated by your group'};
+const CIRC = 2 * Math.PI * 52;
+
 let trip = {places: [], state: {}};
 let view = 'all';
+let activeCategory = '';
+let celebrated = false;
 
+/* ————— helpers ————— */
 function element(tag, label = '', className = '') {
   const node = document.createElement(tag);
-  node.textContent = label;
+  if (label) node.textContent = label;
   node.className = className;
   return node;
 }
@@ -17,6 +23,15 @@ function link(label, url) {
   node.target = '_blank';
   node.rel = 'noopener';
   return node;
+}
+
+function toast(message, kind = '') {
+  const node = element('div', message, 'toast ' + kind);
+  byId('toasts').append(node);
+  setTimeout(() => {
+    node.classList.add('out');
+    setTimeout(() => node.remove(), 320);
+  }, 3200);
 }
 
 async function api(path, body) {
@@ -33,8 +48,13 @@ function report(error) {
   byId('error').hidden = !error;
 }
 
+function normalize(value) {
+  return (value || '').toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replaceAll('đ', 'd');
+}
+
+/* ————— state changes ————— */
 async function change(id, field, value, control, refresh = true) {
-  control.disabled = true;
+  if (control) control.disabled = true;
   report();
   try {
     await api('/api/state', {id, field, value});
@@ -43,17 +63,20 @@ async function change(id, field, value, control, refresh = true) {
     return true;
   } catch (error) {
     report(error);
+    toast(error.message, 'err');
     return false;
   } finally {
-    control.disabled = false;
+    if (control) control.disabled = false;
   }
 }
 
+/* ————— photo gallery ————— */
 function photoGallery(place) {
   const visual = element('div', '', 'visual');
   const photos = [place.photo && {url: place.photo, credit: place.credit},
     ...(place.photos || [])].filter(Boolean);
   if (!photos.length) photos.push({url: '/dish.svg'});
+  const fallback = photos.length === 1 && photos[0].url === '/dish.svg';
 
   const track = element('div', '', 'photo-track');
   visual.append(track);
@@ -61,7 +84,7 @@ function photoGallery(place) {
     const slide = element('div', '', 'photo-slide');
     const image = element('img');
     image.loading = 'lazy';
-    image.alt = photo.url === '/dish.svg' ? '' : place.name + ' — photo ' + (index + 1);
+    image.alt = fallback ? '' : place.name + ' — photo ' + (index + 1);
     image.addEventListener('error', () => {
       image.alt = '';
       image.src = '/dish.svg';
@@ -70,7 +93,7 @@ function photoGallery(place) {
     image.src = photo.url;
     slide.append(image);
     if (photo.credit) {
-      const credit = link('Photo source', photo.credit);
+      const credit = link('Source', photo.credit);
       credit.className = 'credit';
       slide.append(credit);
     }
@@ -83,144 +106,329 @@ function photoGallery(place) {
   track.setAttribute('aria-label', 'Photos of ' + place.name);
   const count = element('span', '1 / ' + photos.length, 'photo-count');
   count.setAttribute('aria-live', 'polite');
+  const dots = element('div', '', 'photo-dots');
+  dots.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < photos.length; i++) dots.append(element('i', '', i ? '' : 'on'));
   const current = () => Math.round(track.scrollLeft / (track.clientWidth || 1));
   function move(direction) {
     const next = (current() + direction + photos.length) % photos.length;
-    track.scrollTo({left: next * track.clientWidth});
+    track.scrollTo({left: next * track.clientWidth, behavior: 'smooth'});
   }
-  track.addEventListener('scroll', () => {
-    const label = (current() + 1) + ' / ' + photos.length;
+  function syncDots() {
+    const index = current();
+    [...dots.children].forEach((dot, i) => dot.classList.toggle('on', i === index));
+    const label = (index + 1) + ' / ' + photos.length;
     if (count.textContent !== label) count.textContent = label;
-  }, {passive: true});
+  }
+  track.addEventListener('scroll', syncDots, {passive: true});
   track.addEventListener('keydown', event => {
     if (event.target !== track || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
     move(event.key === 'ArrowLeft' ? -1 : 1);
   });
-  for (const [direction, symbol, label] of [
-    [-1, '‹', 'Previous photo'], [1, '›', 'Next photo']
+  for (const [cls, symbol, label] of [
+    ['prev', '‹', 'Previous photo'], ['next', '›', 'Next photo']
   ]) {
-    const button = element('button', symbol, 'photo-arrow');
+    const button = element('button', symbol, 'photo-arrow ' + cls);
     button.type = 'button';
     button.setAttribute('aria-label', label);
-    button.onclick = () => move(direction);
+    button.onclick = () => move(cls === 'prev' ? -1 : 1);
     visual.append(button);
   }
-  visual.append(count);
+  visual.append(count, dots);
   return visual;
 }
 
-function card(place) {
-  const state = trip.state[place.id] || {};
-  const article = element('article', '', 'card');
+/* ————— star rating ————— */
+function starRating(place, state) {
+  const wrap = element('div', '', 'rating-wrap');
+  const group = element('div', '', 'stars');
+  group.setAttribute('role', 'radiogroup');
+  group.setAttribute('aria-label', 'Rate ' + place.name);
+  const note = element('small');
+  const set = value => note.textContent = value ? value + '/5' : 'not rated';
+  const stars = [];
+  for (let value = 1; value <= 5; value++) {
+    const star = element('button', '★');
+    star.type = 'button';
+    star.setAttribute('role', 'radio');
+    star.setAttribute('aria-label', value + ' star' + (value > 1 ? 's' : ''));
+    star.onclick = () => {
+      const next = state.rating === value ? 0 : value;
+      change(place.id, 'rating', next, null, false).then(ok => {
+        if (ok) {
+          state.rating = next;
+          paint(next);
+          renderStats();
+          toast(next ? place.name + ' rated ' + next + '/5' : 'Rating cleared', 'good');
+        }
+      });
+    };
+    star.onmouseenter = () => paint(value);
+    star.onmouseleave = () => paint(state.rating || 0);
+    stars.push(star);
+    group.append(star);
+  }
+  function paint(value) {
+    stars.forEach((star, i) => star.classList.toggle('on', i < value));
+    set(value);
+  }
+  paint(state.rating || 0);
+  wrap.append(group, note);
+  return wrap;
+}
+
+/* ————— card ————— */
+function card(place, index) {
+  const state = trip.state[place.id] = trip.state[place.id] || {};
+  const article = element('article', '', 'card' + (state.visited ? ' visited-card' : ''));
+  article.style.animationDelay = Math.min(index * 0.04, 0.3) + 's';
+  article.dataset.id = place.id;
+
   const visual = photoGallery(place);
   if (place.featured) visual.append(element('span', 'TRIP PICK', 'ribbon'));
   const body = element('div', '', 'card-body');
-  body.append(element('p', place.category + ' / ' + place.area, 'eyebrow'),
-              element('h3', place.name));
+
+  const eyebrow = element('p', '', 'card-eyebrow');
+  eyebrow.append(element('span', place.category), element('span', '· ' + place.area));
+  if (place.cuisine) eyebrow.append(element('span', '· ' + place.cuisine));
+  body.append(eyebrow, element('h3', place.name));
   if (place.address) body.append(element('p', place.address, 'address'));
-  if (place.cuisine) body.append(element('p', place.cuisine, 'eyebrow'));
   if (place.guide) body.append(element('span', place.guide, 'guide'));
-  if (place.summary) body.append(element('p', place.summary));
+  if (place.summary) body.append(element('p', place.summary, 'summary'));
   if (place.order) {
     const order = element('p', '', 'order');
-    order.append(element('strong', 'Order '), document.createTextNode(place.order));
+    order.append(element('strong', 'Order: '), document.createTextNode(place.order));
     body.append(order);
   }
+
   const links = element('div', '', 'links');
   const query = encodeURIComponent([place.name, place.address || place.area, 'Ho Chi Minh City'].join(' '));
-  links.append(link('Maps & reviews ↗', 'https://www.google.com/maps/search/?api=1&query=' + query));
-  if (place.source) links.append(link('Source ↗', place.source));
+  links.append(link('📍 Maps & reviews ↗', 'https://www.google.com/maps/search/?api=1&query=' + query));
+  if (place.source) links.append(link('↗ Source', place.source));
   body.append(links);
+
   const actions = element('div', '', 'actions');
-  const save = element('button', state.saved ? '✓ Saved' : '＋ Save');
-  save.setAttribute('aria-pressed', Boolean(state.saved));
-  save.onclick = () => change(place.id, 'saved', !state.saved, save);
-  const visitedLabel = element('label', '', 'check');
-  const visited = element('input');
-  visited.type = 'checkbox';
-  visited.checked = Boolean(state.visited);
-  visited.onchange = async () => {
-    if (!await change(place.id, 'visited', visited.checked, visited)) visited.checked = Boolean(state.visited);
+  const save = element('button', '', 'pill save');
+  const paintSave = () => {
+    save.setAttribute('aria-pressed', Boolean(state.saved));
+    save.replaceChildren(element('span', state.saved ? '♥' : '♡', 'dot'),
+      document.createTextNode(state.saved ? 'Saved' : 'Save'));
   };
-  visitedLabel.append(visited, document.createTextNode('Visited'));
-  actions.append(save, visitedLabel);
+  paintSave();
+  save.onclick = () => change(place.id, 'saved', !state.saved, save, false).then(ok => {
+    if (ok) { state.saved = !state.saved; paintSave(); render(); }
+  });
+
+  const visited = element('button', '', 'pill visit');
+  const paintVisited = () => {
+    visited.setAttribute('aria-pressed', Boolean(state.visited));
+    visited.replaceChildren(element('span', state.visited ? '✓' : '○', 'dot'),
+      document.createTextNode(state.visited ? 'Visited' : 'Mark visited'));
+  };
+  paintVisited();
+  visited.onclick = () => change(place.id, 'visited', !state.visited, visited, false).then(ok => {
+    if (ok) {
+      state.visited = !state.visited;
+      paintVisited();
+      article.classList.toggle('visited-card', state.visited);
+      renderStats();
+      if (state.visited) toast('Nice — one more belly full! 🎉', 'good');
+    }
+  });
+
+  actions.append(save, visited, starRating(place, state));
   body.append(actions);
+
   const details = element('details');
-  details.append(element('summary', state.rating ? 'Your rating · ' + state.rating + '/5' : 'Rate or add a note'));
-  const ratingLabel = element('label', 'Your rating');
-  const rating = element('select');
-  for (let value = 0; value <= 5; value++) rating.add(new Option(value ? value + ' / 5' : 'Unrated', value));
-  rating.value = state.rating || 0;
-  rating.onchange = async () => {
-    if (await change(place.id, 'rating', Number(rating.value), rating, false)) {
-      details.firstChild.textContent = Number(rating.value) ? 'Your rating · ' + rating.value + '/5' : 'Rate or add a note';
-    } else rating.value = state.rating || 0;
-  };
-  ratingLabel.append(rating);
+  const summary = element('summary');
+  const paintSummary = () => summary.textContent = state.notes
+    ? '📝 Notes · ' + (state.notes.length > 40 ? state.notes.slice(0, 40) + '…' : state.notes)
+    : 'Rate again or add a note';
+  paintSummary();
+  details.append(summary);
   const notesLabel = element('label', 'Trip notes');
   const notes = element('textarea');
   notes.maxLength = 1500;
   notes.value = state.notes || '';
+  notes.placeholder = 'What did you order? How was it?';
   notesLabel.append(notes);
-  const saveNote = element('button', 'Save note');
-  const feedback = element('span', '', 'feedback');
-  feedback.setAttribute('role', 'status');
-  saveNote.onclick = async () => {
-    feedback.textContent = '';
-    if (await change(place.id, 'notes', notes.value, saveNote, false)) feedback.textContent = 'Saved';
-  };
-  details.append(ratingLabel, notesLabel, saveNote, feedback);
+  const noteRow = element('div', '', 'note-row');
+  const saveNote = element('button', 'Save note', 'pill');
+  const savedMark = element('span', '', 'note-saved');
+  let debounce;
+  const persistNote = () => change(place.id, 'notes', notes.value, saveNote, false).then(ok => {
+    if (ok) {
+      state.notes = notes.value;
+      paintSummary();
+      savedMark.textContent = '✓ Saved';
+      setTimeout(() => { if (savedMark.textContent) savedMark.textContent = ''; }, 1800);
+    }
+  });
+  notes.addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(persistNote, 900);
+  });
+  saveNote.onclick = () => { clearTimeout(debounce); persistNote(); };
+  noteRow.append(saveNote, savedMark);
+  details.append(notesLabel, noteRow);
   body.append(details);
+
   article.append(visual, body);
   return article;
 }
 
-function normalize(value) {
-  return value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replaceAll('đ', 'd');
+/* ————— stats, ring, next stop ————— */
+function renderStats() {
+  const rated = trip.places.map(p => trip.state[p.id]?.rating || 0).filter(Boolean);
+  const saved = trip.places.filter(p => trip.state[p.id]?.saved);
+  const visitedCount = saved.filter(p => trip.state[p.id]?.visited).length;
+  byId('stat-total').textContent = trip.places.length;
+  byId('stat-saved').textContent = saved.length;
+  byId('stat-visited').textContent = visitedCount;
+  byId('stat-rating').textContent = rated.length
+    ? (rated.reduce((a, b) => a + b, 0) / rated.length).toFixed(1) + '★' : '–';
+
+  byId('progress-text').textContent = visitedCount + '/' + saved.length;
+  const fraction = saved.length ? visitedCount / saved.length : 0;
+  byId('ring-fill').style.strokeDashoffset = CIRC * (1 - fraction);
+
+  if (saved.length && visitedCount === saved.length && !celebrated) {
+    celebrated = true;
+    toast('🎉 Every saved spot visited — the trip is complete!', 'good');
+  }
+  if (visitedCount < saved.length) celebrated = false;
 }
 
-function render() {
-  const saved = trip.places.filter(place => trip.state[place.id]?.saved);
-  const completed = saved.filter(place => trip.state[place.id]?.visited).length;
-  byId('progress-text').textContent = completed + ' / ' + saved.length;
-  byId('progress').max = saved.length || 1;
-  byId('progress').value = completed;
+function renderNext() {
+  const saved = trip.places.filter(p => trip.state[p.id]?.saved);
   const next = saved.find(place => !trip.state[place.id]?.visited) ||
     trip.places.find(place => place.featured && !trip.state[place.id]?.visited);
-  byId('next').textContent = next ? 'Try next · ' + next.name : 'Add another spot to keep exploring.';
-  const search = normalize(byId('search').value.trim());
-  const cuisine = byId('cuisine').value;
-  const category = byId('category').value;
-  const matches = trip.places.filter(place => {
-    const state = trip.state[place.id] || {};
-    return (view === 'all' || state[view]) && (!category || place.category === category) &&
-      (!cuisine || place.cuisine === cuisine) &&
-      normalize([place.name, place.area, place.category, place.order, place.address, place.cuisine].join(' ')).includes(search);
-  });
-  byId('heading').textContent = titles[view];
-  byId('count').textContent = matches.length + (matches.length === 1 ? ' spot' : ' spots');
-  byId('cards').replaceChildren(...(matches.length ? matches.map(card) : [
-    element('p', 'No spots here yet. Try Explore or adjust your filters.', 'empty')
-  ]));
+  const button = byId('next-spot');
+  if (next) {
+    button.hidden = false;
+    button.textContent = next.name;
+    button.title = next.area + ' — jump to this spot';
+    button.onclick = () => {
+      view = 'all';
+      activeCategory = '';
+      byId('search').value = '';
+      document.querySelectorAll('[data-view]').forEach(tab =>
+        tab.setAttribute('aria-pressed', tab.dataset.view === 'all'));
+      render();
+      const target = document.querySelector('[data-id="' + next.id + '"]');
+      if (target) {
+        target.scrollIntoView({behavior: 'smooth', block: 'center'});
+        target.style.outline = '3px solid var(--gold)';
+        setTimeout(() => { target.style.outline = ''; }, 2200);
+      }
+    };
+    byId('next').textContent = (next.category || '') + ' · ' + next.area;
+  } else {
+    button.hidden = true;
+    byId('next').textContent = saved.length ? 'All saved spots visited!' : 'Save a spot to start your checklist.';
+  }
 }
 
+/* ————— category chips ————— */
+function renderChips() {
+  const row = byId('category-chips');
+  row.replaceChildren();
+  const counts = {};
+  for (const place of trip.places) counts[place.category] = (counts[place.category] || 0) + 1;
+  const make = (value, label) => {
+    const chip = element('button', '', 'chip');
+    chip.type = 'button';
+    chip.setAttribute('aria-pressed', String(activeCategory === value));
+    chip.replaceChildren(document.createTextNode(label));
+    if (counts[value] !== undefined) chip.append(element('span', counts[value], 'n'));
+    chip.onclick = () => { activeCategory = value; renderChips(); render(); };
+    row.append(chip);
+  };
+  make('', 'All');
+  for (const name of categories) if (counts[name]) make(name, name);
+  for (const name of Object.keys(counts)) if (!categories.includes(name)) make(name, name);
+}
+
+/* ————— list rendering ————— */
+function render() {
+  const search = normalize(byId('search').value.trim());
+  const cuisine = byId('cuisine').value;
+  const sort = byId('sort').value;
+  let matches = trip.places.filter(place => {
+    const state = trip.state[place.id] || {};
+    return (view === 'all' || (view === 'rated' ? state.rating : state[view])) &&
+      (!activeCategory || place.category === activeCategory) &&
+      (!cuisine || place.cuisine === cuisine) &&
+      normalize([place.name, place.area, place.category, place.order, place.address, place.cuisine, place.summary].join(' ')).includes(search);
+  });
+  if (sort === 'name') matches.sort((a, b) => a.name.localeCompare(b.name));
+  else if (sort === 'rating') matches.sort((a, b) => (trip.state[b.id]?.rating || 0) - (trip.state[a.id]?.rating || 0) || a.name.localeCompare(b.name));
+  else if (sort === 'area') matches.sort((a, b) => (a.area || '').localeCompare(b.area || '') || a.name.localeCompare(b.name));
+
+  byId('heading').textContent = titles[view];
+  byId('count').textContent = matches.length + (matches.length === 1 ? ' spot' : ' spots');
+  const container = byId('cards');
+  if (matches.length) {
+    container.replaceChildren(...matches.map(card));
+  } else {
+    const empty = element('div', '', 'empty');
+    empty.append(element('span', view === 'saved' ? '🥢' : '🍜', 'big'),
+      element('p', view === 'saved'
+        ? 'Nothing saved yet. Tap ♡ Save on any spot to build your list.'
+        : 'No spots here yet. Try Explore or adjust your filters.'));
+    container.replaceChildren(empty);
+  }
+  renderStats();
+  renderNext();
+  container.setAttribute('aria-busy', 'false');
+}
+
+function skeletons(count = 6) {
+  const nodes = [];
+  for (let i = 0; i < count; i++) {
+    const node = element('div', '', 'skeleton');
+    node.append(element('div', '', 'ph'), element('div', '', 'ln'), element('div', '', 'ln short'));
+    nodes.push(node);
+  }
+  byId('cards').replaceChildren(...nodes);
+}
+
+/* ————— theme ————— */
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const dark = theme === 'dark';
+  const toggle = byId('theme-toggle');
+  toggle.querySelector('.theme-icon').textContent = dark ? '☀️' : '🌙';
+  toggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  document.querySelector('meta[name=theme-color]').content = dark ? '#151912' : '#fcf7ed';
+}
+
+const savedTheme = localStorage.getItem('saigon-theme');
+const preferred = savedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+applyTheme(preferred);
+byId('theme-toggle').onclick = () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  localStorage.setItem('saigon-theme', next);
+};
+
+/* ————— wiring ————— */
 function selectView(button) {
   view = button.dataset.view;
   document.querySelectorAll('[data-view]').forEach(tab => tab.setAttribute('aria-pressed', tab === button));
   render();
 }
-
-for (const name of categories) {
-  byId('category').add(new Option(name, name));
-  byId('add-category').add(new Option(name, name));
-}
+for (const name of categories) byId('add-category').add(new Option(name, name));
 document.querySelectorAll('[data-view]').forEach(button => button.onclick = () => selectView(button));
 byId('search').oninput = render;
-byId('category').onchange = render;
 byId('cuisine').onchange = render;
+byId('sort').onchange = render;
 byId('add').onclick = () => byId('add-dialog').showModal();
 byId('close').onclick = () => byId('add-dialog').close();
+byId('add-dialog').addEventListener('click', event => {
+  if (event.target === byId('add-dialog')) byId('add-dialog').close();
+});
 byId('add-form').onsubmit = async event => {
   event.preventDefault();
   const form = event.currentTarget;
@@ -228,19 +436,30 @@ byId('add-form').onsubmit = async event => {
   submit.disabled = true;
   byId('form-error').textContent = '';
   try {
-    await api('/api/places', Object.fromEntries(new FormData(form)));
+    const created = await api('/api/places', Object.fromEntries(new FormData(form)));
     form.reset();
     byId('add-dialog').close();
     trip = await api('/api/trip');
     byId('search').value = '';
-    byId('category').value = '';
     byId('cuisine').value = '';
+    activeCategory = '';
+    renderChips();
     selectView(document.querySelector('[data-view=saved]'));
+    toast('Saved to your checklist ✓', 'good');
+    document.querySelector('[data-id="' + created.id + '"]')?.scrollIntoView({behavior: 'smooth', block: 'center'});
   } catch (error) {
     if (byId('add-dialog').open) byId('form-error').textContent = error.message;
-    else report(error);
+    else { report(error); toast(error.message, 'err'); }
   } finally {
     submit.disabled = false;
   }
 };
-api('/api/trip').then(data => {trip = data; render();}).catch(report);
+
+skeletons();
+api('/api/trip')
+  .then(data => { trip = data; renderChips(); render(); })
+  .catch(error => {
+    report(error);
+    byId('cards').replaceChildren();
+    byId('cards').setAttribute('aria-busy', 'false');
+  });

@@ -3,32 +3,129 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fcf7ed">
-<title>Saigon Food List</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+<meta name="description" content="A shared food checklist for a Hồ Chí Minh City trip — save favorites, check off visits, rate and take notes.">
+<title>Saigon Food List — Sài Gòn eats guide</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
 </head>
 <body>
-<header class="bar"><a class="brand" href="/">SAIGON <span>FOOD LIST</span></a><button id="add">＋ Add a spot</button></header>
+<a class="skip" href="#cards">Skip to places</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/" aria-label="Saigon Food List home">
+      <span class="brand-mark" aria-hidden="true">🍜</span>
+      <span class="brand-text">Saigon<em>Food List</em></span>
+    </a>
+    <nav class="top-actions" aria-label="Page actions">
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to dark theme" title="Toggle theme">
+        <span class="theme-icon" aria-hidden="true">🌙</span>
+      </button>
+      <button id="add" class="primary" type="button">＋ Add a spot</button>
+    </nav>
+  </div>
+</header>
+
 <main>
-<section class="hero">
-<div><p class="eyebrow">VIỆT NAM / HỒ CHÍ MINH CITY</p><h1>Let’s eat,<br><em>Sài Gòn.</em></h1><p class="intro">From curbside bánh mì to a late-night ốc crawl. Pick your stops, check them off, and remember what you’d order again.</p></div>
-<div class="ticket"><p class="eyebrow">YOUR TRIP CHECKLIST</p><strong id="progress-text">0 / 0</strong><p>saved spots visited</p><progress id="progress" value="0" max="1"></progress><small id="next"></small></div>
-</section>
-<section class="browse" aria-label="Browse places">
-<div class="tabs" aria-label="List view"><button data-view="all" aria-pressed="true">Explore</button><button data-view="saved" aria-pressed="false">Saved</button><button data-view="visited" aria-pressed="false">Visited</button></div>
-<div class="filters"><input id="search" type="search" aria-label="Search places" placeholder="Search a dish, place or area"><select id="cuisine" aria-label="Filter by cuisine"><option value="">All cuisines</option><option>Northern Vietnamese</option></select><select id="category" aria-label="Filter by category"><option value="">All categories</option></select></div>
-</section>
-<div class="section-title"><h2 id="heading">Where to eat</h2><span id="count"></span></div>
-<p id="error" role="alert" hidden></p>
-<section id="cards" class="cards" aria-label="Places"></section>
-<footer>Independent trip planner · <a href="https://www.instagram.com/ansapsaigon/" target="_blank" rel="noopener">Inspired by @ansapsaigon</a> · Map links show current reviews and hours where available.</footer>
+  <section class="hero" aria-label="Introduction">
+    <div class="hero-copy">
+      <p class="eyebrow">Việt Nam · Hồ Chí Minh City</p>
+      <h1>Let’s eat,<br><em>Sài Gòn.</em></h1>
+      <p class="intro">From curbside bánh mì to a late-night ốc crawl. Pick your stops,
+      check them off, and remember what you’d order again.</p>
+      <dl class="stats" aria-label="Trip statistics">
+        <div class="stat"><dt>Spots</dt><dd id="stat-total">–</dd></div>
+        <div class="stat"><dt>Saved</dt><dd id="stat-saved">–</dd></div>
+        <div class="stat"><dt>Visited</dt><dd id="stat-visited">–</dd></div>
+        <div class="stat"><dt>Avg rating</dt><dd id="stat-rating">–</dd></div>
+      </dl>
+    </div>
+    <aside class="ticket" aria-label="Your trip checklist progress">
+      <p class="eyebrow">Your trip checklist</p>
+      <div class="ticket-main">
+        <div class="ring" role="img" aria-label="Visit progress">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+            <circle id="ring-fill" class="ring-fill" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div class="ring-label"><strong id="progress-text">0/0</strong><span>visited</span></div>
+        </div>
+        <div class="ticket-next">
+          <p class="next-label">Next stop</p>
+          <button id="next-spot" class="next-spot" type="button" hidden></button>
+          <small id="next">Loading your picks…</small>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="browse" aria-label="Browse places">
+    <div class="tabs" role="group" aria-label="List view">
+      <button data-view="all" aria-pressed="true">Explore</button>
+      <button data-view="saved" aria-pressed="false">Saved</button>
+      <button data-view="visited" aria-pressed="false">Visited</button>
+      <button data-view="rated" aria-pressed="false">Top rated</button>
+    </div>
+    <label class="search">
+      <span aria-hidden="true">⌕</span>
+      <input id="search" type="search" aria-label="Search places" placeholder="Search a dish, place or area…" autocomplete="off">
+    </label>
+  </section>
+
+  <section class="chips" aria-label="Filters">
+    <div id="category-chips" class="chip-row" role="group" aria-label="Filter by category"></div>
+    <div class="chip-tools">
+      <select id="cuisine" aria-label="Filter by cuisine">
+        <option value="">All cuisines</option>
+        <option>Northern Vietnamese</option>
+      </select>
+      <select id="sort" aria-label="Sort places">
+        <option value="curated">Curated order</option>
+        <option value="name">Name A–Z</option>
+        <option value="rating">Highest rated</option>
+        <option value="area">By area</option>
+      </select>
+    </div>
+  </section>
+
+  <div class="section-title">
+    <h2 id="heading">Where to eat</h2>
+    <span id="count" role="status"></span>
+  </div>
+  <p id="error" role="alert" hidden></p>
+  <section id="cards" class="cards" aria-label="Places" aria-busy="true"></section>
+
+  <footer>
+    <p>Independent trip planner · <a href="https://www.instagram.com/ansapsaigon/" target="_blank" rel="noopener">Inspired by @ansapsaigon</a></p>
+    <p>Map links open public reviews and hours · Michelin badges describe guide recognition, separate from your group's ratings.</p>
+  </footer>
 </main>
-<dialog id="add-dialog"><form id="add-form"><div class="dialog-title"><h2>Add a spot</h2><button type="button" id="close" aria-label="Close">×</button></div>
-<p>Add a recommendation, Instagram find, or a place you walked past.</p>
-<label>Place name<input name="name" required maxlength="120"></label>
-<div class="form-row"><label>Neighborhood or address<input name="area" required maxlength="100"></label><label>Category<select name="category" id="add-category" required></select></label></div>
-<label>What to order<input name="order" maxlength="180"></label>
-<label>Why go?<textarea name="summary" maxlength="500"></textarea></label>
-<label>Source or Instagram URL<input name="source" type="url" placeholder="https://" maxlength="500"></label>
-<label>Direct picture URL<input name="photo" type="url" placeholder="https://" maxlength="500"></label>
-<p id="form-error" role="alert"></p><button class="primary" type="submit">Save to checklist</button>
-</form></dialog>
-</body></html>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<dialog id="add-dialog">
+  <form id="add-form">
+    <div class="dialog-title">
+      <h2>Add a spot</h2>
+      <button type="button" id="close" class="icon-btn" aria-label="Close">×</button>
+    </div>
+    <p class="dialog-hint">Add a recommendation, an Instagram find, or a place you walked past.</p>
+    <label>Place name<input name="name" required maxlength="120" placeholder="e.g. Phở Lily District 3"></label>
+    <div class="form-row">
+      <label>Neighborhood or address<input name="area" required maxlength="100" placeholder="e.g. District 1"></label>
+      <label>Category<select name="category" id="add-category" required></select></label>
+    </div>
+    <label>What to order<input name="order" maxlength="180" placeholder="The dish you'd get again"></label>
+    <label>Why go?<textarea name="summary" maxlength="500" placeholder="One line on why it's worth it"></textarea></label>
+    <label>Source or Instagram URL<input name="source" type="url" placeholder="https://" maxlength="500"></label>
+    <label>Direct picture URL<input name="photo" type="url" placeholder="https://" maxlength="500"></label>
+    <p id="form-error" role="alert"></p>
+    <button class="primary" type="submit">Save to checklist</button>
+  </form>
+</dialog>
+</body>
+</html>

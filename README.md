@@ -6,6 +6,20 @@ links. Save favorites, check off visits, record a 1–5 rating, and leave notes.
 The next-stop suggestion picks an unvisited saved spot first, then an unvisited
 editorial pick. Everyone opening the same instance shares one checklist.
 
+## What's new in the redesign
+
+- Modern editorial look with a light/dark theme toggle (remembers your choice)
+- Live trip stats and an animated progress ring for your saved-spot checklist
+- Clickable "Next stop" card that jumps straight to the suggestion
+- Category filter chips with counts, plus sorting by name, rating, or area
+- "Top rated" view and one-tap star ratings on every card (click again to clear)
+- Heart-save and animated visited toggles, with notes that autosave as you type
+- Polished photo galleries with dots, toasts, skeleton loading, and empty states
+- Full keyboard and screen-reader support, plus reduced-motion friendliness
+
+The API and stored data format are unchanged, so existing trip data and custom
+spots keep working after an update.
+
 ## Run on a Docker host
 
 Extract the archive, open the project directory, and run:
