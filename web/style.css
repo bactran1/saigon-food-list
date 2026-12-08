@@ -277,6 +277,9 @@ h1 em{color:var(--red)}
 .pill .dot{font-size:1rem;line-height:1}
 .pill.save[aria-pressed=true]{background:var(--red);border-color:var(--red)}
 .pill.save[aria-pressed=true] .dot{animation:pop .3s cubic-bezier(.34,1.56,.64,1)}
+.pill.remove{margin-left:auto;padding:.42rem .6rem;font-size:.9rem;opacity:.55;transition:all .18s}
+.card:hover .pill.remove,.pill.remove:focus-visible{opacity:1}
+.pill.remove:hover{border-color:var(--red);color:var(--red);transform:translateY(-1px);box-shadow:var(--shadow)}
 @keyframes pop{50%{transform:scale(1.5)}}
 
 /* Stars */
