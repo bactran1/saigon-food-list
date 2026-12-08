@@ -12,6 +12,10 @@ editorial pick. Everyone opening the same instance shares one checklist.
 - Live trip stats and an animated progress ring for your saved-spot checklist
 - Clickable "Next stop" card that jumps straight to the suggestion
 - Category filter chips with counts, plus sorting by name, rating, or area
+- Map view (Leaflet + OpenStreetMap, bundled locally): color-coded pins for
+  saved/visited spots, popups with the dish to order, and a jump-to-card button
+- One-tap address copy (📋) next to every address — ready to paste into Grab,
+  Xanh SM, or any taxi app
 - "Top rated" view and one-tap star ratings on every card (click again to clear)
 - Heart-save and animated visited toggles, with notes that autosave as you type
 - Smart import: paste any link into **Add a spot** and the app reads the page to
@@ -55,6 +59,11 @@ address reachable by the proxy and restrict direct access to the app port.
 Checklist data is stored in the Compose volume `saigon-data`. Rebuilding the
 image retains the data. Back up that volume with the container stopped.
 Avoid `docker compose down -v` unless you intend to erase the trip data.
+
+Map pins come from `lat`/`lon` fields in `places.json` (geocoded with
+OpenStreetMap Nominatim); spots without coordinates appear in the list but not
+on the map. Custom spots added in the app are list-only. Map tiles load from
+OpenStreetMap and need internet access.
 
 The starter guide is curated, with the source for each entry linked on its card.
 It was inspired by @ansapsaigon and does not import Instagram posts. Use **Add a
