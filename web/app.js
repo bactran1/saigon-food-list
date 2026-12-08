@@ -244,7 +244,27 @@ function card(place, index) {
     if (state.visited) toast('Nice — one more belly full! 🎉', 'good');
   };
 
-  actions.append(save, visited, starRating(place, state));
+  const remove = element('button', '🗑', 'pill remove');
+  remove.type = 'button';
+  remove.title = 'Remove this spot';
+  remove.setAttribute('aria-label', 'Remove ' + place.name + ' from the list');
+  remove.onclick = () => {
+    if (!confirm('Remove “' + place.name + '” from your list?')) return;
+    remove.disabled = true;
+    api('/api/remove', {id: place.id}).then(() => {
+      trip.places = trip.places.filter(p => p.id !== place.id);
+      delete trip.state[place.id];
+      renderChips();
+      render();
+      toast('Removed “' + place.name + '”', '');
+    }).catch(error => {
+      remove.disabled = false;
+      report(error);
+      toast(error.message, 'err');
+    });
+  };
+
+  actions.append(save, visited, starRating(place, state), remove);
   body.append(actions);
 
   const details = element('details');

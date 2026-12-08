@@ -37,6 +37,9 @@ def init():
             id TEXT PRIMARY KEY, saved INTEGER NOT NULL DEFAULT 0,
             visited INTEGER NOT NULL DEFAULT 0, rating INTEGER NOT NULL DEFAULT 0,
             notes TEXT NOT NULL DEFAULT '')""")
+        columns = {row[1] for row in db.execute("PRAGMA table_info(trip)")}
+        if "hidden" not in columns:
+            db.execute("ALTER TABLE trip ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0")
 
 
 MAX_IMPORT_BYTES = 2_000_000
@@ -265,9 +268,12 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/api/trip":
             with connect() as db:
                 custom = [json.loads(row[0]) for row in db.execute("SELECT data FROM custom")]
-                state = {row[0]: dict(zip(("saved", "visited", "rating", "notes"), row[1:]))
-                         for row in db.execute("SELECT id, saved, visited, rating, notes FROM trip")}
-            self.send(200, {"places": PLACES + custom, "state": state})
+                state = {row[0]: dict(zip(("saved", "visited", "rating", "notes", "hidden"), row[1:]))
+                         for row in db.execute(
+                             "SELECT id, saved, visited, rating, notes, hidden FROM trip")}
+            places = [place for place in PLACES + custom
+                      if not state.get(place["id"], {}).get("hidden")]
+            self.send(200, {"places": places, "state": state})
         elif self.path in STATIC:
             name, mime = STATIC[self.path]
             self.send(200, (ROOT / "web" / name).read_bytes(), mime)
@@ -302,6 +308,18 @@ class Handler(BaseHTTPRequestHandler):
                     db.execute("INSERT INTO custom VALUES (?, ?)", (place["id"], json.dumps(place)))
                     db.execute("INSERT INTO trip(id, saved) VALUES (?, 1)", (place["id"],))
                 self.send(201, {"id": place["id"]})
+            elif self.path == "/api/remove":
+                place_id = read_field(data, "id", 100, True)
+                with connect() as db:
+                    if db.execute("SELECT 1 FROM custom WHERE id = ?", (place_id,)).fetchone():
+                        db.execute("DELETE FROM custom WHERE id = ?", (place_id,))
+                        db.execute("DELETE FROM trip WHERE id = ?", (place_id,))
+                    elif place_id in IDS:
+                        db.execute("""INSERT INTO trip(id, hidden) VALUES (?, 1)
+                            ON CONFLICT(id) DO UPDATE SET hidden = 1""", (place_id,))
+                    else:
+                        raise ValueError("Unknown place")
+                self.send(200, {"ok": True})
             elif self.path == "/api/state":
                 place_id = read_field(data, "id", 100, True)
                 field = data.get("field")

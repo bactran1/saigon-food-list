@@ -16,6 +16,8 @@ editorial pick. Everyone opening the same instance shares one checklist.
 - Heart-save and animated visited toggles, with notes that autosave as you type
 - Smart import: paste any link into **Add a spot** and the app reads the page to
   fill in the name, address, description, and photo for you to confirm
+- 🗑 Remove button on every card — custom spots are deleted; catalog spots
+  are hidden from your list (confirm prompt first)
 - Polished photo galleries with dots, toasts, skeleton loading, and empty states
 - Full keyboard and screen-reader support, plus reduced-motion friendliness
 
