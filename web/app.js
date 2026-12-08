@@ -432,7 +432,47 @@ document.querySelectorAll('[data-view]').forEach(button => button.onclick = () =
 byId('search').oninput = render;
 byId('cuisine').onchange = render;
 byId('sort').onchange = render;
-byId('add').onclick = () => byId('add-dialog').showModal();
+byId('add').onclick = () => {
+  byId('import-status').textContent = '';
+  byId('add-dialog').showModal();
+};
+
+const runImport = async () => {
+  const status = byId('import-status');
+  const button = byId('import');
+  const url = byId('import-url').value.trim();
+  if (!url) { status.textContent = 'Paste a link first.'; return; }
+  button.disabled = true;
+  status.className = '';
+  status.textContent = 'Reading the link…';
+  try {
+    const found = await api('/api/import', {url});
+    const form = byId('add-form');
+    if (found.hint) {
+      form.elements.source.value = found.source;
+      status.textContent = found.hint;
+      status.classList.add('bad');
+      return;
+    }
+    if (found.name) form.elements.name.value = found.name;
+    if (found.area) form.elements.area.value = found.area;
+    if (found.summary) form.elements.summary.value = found.summary;
+    if (found.photo) form.elements.photo.value = found.photo;
+    form.elements.source.value = found.source;
+    status.textContent = '✓ Details imported — check them over and save.';
+    status.classList.add('ok');
+    toast('Link imported ✓', 'good');
+  } catch (error) {
+    status.textContent = error.message + ' You can still fill in the form below.';
+    status.classList.add('bad');
+  } finally {
+    button.disabled = false;
+  }
+};
+byId('import').onclick = runImport;
+byId('import-url').addEventListener('keydown', event => {
+  if (event.key === 'Enter') { event.preventDefault(); runImport(); }
+});
 byId('close').onclick = () => byId('add-dialog').close();
 byId('add-dialog').addEventListener('click', event => {
   if (event.target === byId('add-dialog')) byId('add-dialog').close();
@@ -446,6 +486,8 @@ byId('add-form').onsubmit = async event => {
   try {
     const created = await api('/api/places', Object.fromEntries(new FormData(form)));
     form.reset();
+    byId('import-url').value = '';
+    byId('import-status').textContent = '';
     byId('add-dialog').close();
     trip = await api('/api/trip');
     byId('search').value = '';

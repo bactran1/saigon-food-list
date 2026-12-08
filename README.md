@@ -14,6 +14,8 @@ editorial pick. Everyone opening the same instance shares one checklist.
 - Category filter chips with counts, plus sorting by name, rating, or area
 - "Top rated" view and one-tap star ratings on every card (click again to clear)
 - Heart-save and animated visited toggles, with notes that autosave as you type
+- Smart import: paste any link into **Add a spot** and the app reads the page to
+  fill in the name, address, description, and photo for you to confirm
 - Polished photo galleries with dots, toasts, skeleton loading, and empty states
 - Full keyboard and screen-reader support, plus reduced-motion friendliness
 
@@ -54,7 +56,12 @@ Avoid `docker compose down -v` unless you intend to erase the trip data.
 
 The starter guide is curated, with the source for each entry linked on its card.
 It was inspired by @ansapsaigon and does not import Instagram posts. Use **Add a
-spot** to save a place and its post link. An optional direct HTTPS image URL
+spot** to save a place and its post link — paste a link and press **Import** to
+auto-fill the form from the page. Sites that publish page metadata (food blogs,
+news articles, restaurant pages) import cleanly; platforms that block automatic
+reading (Instagram, Facebook, Yelp, TikTok) still accept the link as the source
+so you can finish the details by hand. Imports only ever pre-fill the form —
+you confirm before anything is saved. An optional direct HTTPS image URL
 shows a photo in its card. External pictures need internet access and fall back
 to an illustration if blocked or removed. Maps & reviews opens public reviews
 and hours. In-app numeric ratings are your group's own. Michelin badges describe

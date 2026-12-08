@@ -1,9 +1,15 @@
 import base64
 import binascii
 import hmac
+import html.parser
+import ipaddress
 import json
 import os
+import re
+import socket
 import sqlite3
+import urllib.parse
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from uuid import uuid4
@@ -31,6 +37,186 @@ def init():
             id TEXT PRIMARY KEY, saved INTEGER NOT NULL DEFAULT 0,
             visited INTEGER NOT NULL DEFAULT 0, rating INTEGER NOT NULL DEFAULT 0,
             notes TEXT NOT NULL DEFAULT '')""")
+
+
+MAX_IMPORT_BYTES = 2_000_000
+FETCH_TIMEOUT = 10
+BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+              "(KHTML, like Gecko) Chrome/125.0 Safari/537.36")
+SITE_SUFFIX = re.compile(
+    r"\s*[|\u00b7\u2013\u2014-]\s*(Instagram|Facebook|Yelp|TikTok|Google Maps?|Microsoft Bing)\s*$",
+    re.IGNORECASE)
+SEPARATOR_SUFFIX = re.compile(r"\s*[|\u00b7]\s*[^|\u00b7]{2,40}$")
+
+
+def public_url(url):
+    """Validate an https URL whose host resolves only to public addresses."""
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme != "https" or not parts.hostname:
+        raise ValueError("Link must be a public https:// URL")
+    try:
+        infos = socket.getaddrinfo(parts.hostname, parts.port or 443,
+                                   proto=socket.IPPROTO_TCP)
+    except socket.gaierror:
+        raise ValueError("Could not resolve that link")
+    for info in infos:
+        address = ipaddress.ip_address(info[4][0])
+        if (address.is_private or address.is_loopback or address.is_link_local
+                or address.is_reserved or address.is_multicast or address.is_unspecified):
+            raise ValueError("Link points to a private address")
+    return url
+
+
+def fetch_html(url):
+    request = urllib.request.Request(url, headers={
+        "User-Agent": BROWSER_UA, "Accept": "text/html,application/xhtml+xml",
+        "Accept-Language": "en"})
+    try:
+        response = urllib.request.urlopen(request, timeout=FETCH_TIMEOUT)
+    except Exception as err:
+        raise ValueError("Could not fetch that link — check it and try again") from err
+    with response:
+        ctype = response.headers.get_content_type()
+        if ctype not in ("text/html", "application/xhtml+xml"):
+            raise ValueError("That link is not a web page")
+        raw = response.read(MAX_IMPORT_BYTES + 1)
+    if len(raw) > MAX_IMPORT_BYTES:
+        raise ValueError("That page is too large to import")
+    return raw.decode("utf-8", "replace")
+
+
+class MetaParser(html.parser.HTMLParser):
+    """Collect meta tags and JSON-LD blocks from a page."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.meta = {}
+        self.jsonld = []
+        self._in_jsonld = False
+        self._buffer = ""
+        self.title = ""
+        self._in_title = False
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "meta":
+            key = (attrs.get("property") or attrs.get("name") or "").lower()
+            if key and attrs.get("content") and key not in self.meta:
+                self.meta[key] = attrs["content"].strip()
+        elif tag == "script" and "ld+json" in (attrs.get("type") or ""):
+            self._in_jsonld, self._buffer = True, ""
+        elif tag == "title":
+            self._in_title = True
+
+    def handle_endtag(self, tag):
+        if tag == "script" and self._in_jsonld:
+            self._in_jsonld = False
+            try:
+                self.jsonld.append(json.loads(self._buffer))
+            except (ValueError, TypeError):
+                pass
+        elif tag == "title":
+            self._in_title = False
+
+    def handle_data(self, data):
+        if self._in_jsonld:
+            self._buffer += data
+        elif self._in_title and data.strip() and not self.title:
+            self.title = data.strip()
+
+
+BUSINESS_TYPES = {
+    "restaurant", "foodestablishment", "localbusiness", "cafeorcoffeeshop",
+    "bakery", "barorpub", "bistrobistro", "fastfoodrestaurant", "icecreamshop",
+    "donutshop", "seafoodrestaurant", "vietnameserestaurant", "pizzarestaurant",
+    "japaneserestaurant", "chineserestaurant", "thairestaurant", "koreanrestaurant",
+    "indianrestaurant", "steakhouse", "sandwichshop", "noodleshop"}
+
+
+def node_types(node):
+    raw = node.get("@type")
+    values = raw if isinstance(raw, list) else [raw]
+    return {str(v).lower().replace(" ", "") for v in values if isinstance(v, str)}
+
+
+def flatten_jsonld(node, found):
+    """Walk JSON-LD (objects, lists, @graph) collecting nodes with a name."""
+    if isinstance(node, list):
+        for item in node:
+            flatten_jsonld(item, found)
+    elif isinstance(node, dict):
+        if isinstance(node.get("name"), str):
+            found.append(node)
+        for key in ("@graph", "mainEntity", "itemListElement", "publisher", "author"):
+            if key in node:
+                flatten_jsonld(node[key], found)
+
+
+def street_address(node):
+    address = node.get("address")
+    if isinstance(address, str):
+        return address
+    if isinstance(address, dict):
+        parts = [address.get(key) for key in
+                 ("streetAddress", "addressLocality", "addressRegion")]
+        return ", ".join(part for part in parts if isinstance(part, str))
+    return ""
+
+
+def clean_text(value, limit):
+    value = re.sub(r"\s+", " ", value or "").strip()
+    return value[:limit].rstrip() if len(value) > limit else value
+
+
+BLOCKED_HOSTS = {"instagram.com", "facebook.com", "yelp.com", "tiktok.com",
+                 "threads.net", "threads.com", "x.com", "twitter.com"}
+
+
+def blocked_hint(url):
+    return {"name": "", "area": "", "summary": "", "photo": "", "source": url,
+            "hint": "This platform blocks automatic reading, so the link is set as "
+                    "the source — fill in the details below."}
+
+
+def extract_place(url):
+    url = public_url(url)
+    host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    if any(host == blocked or host.endswith("." + blocked) for blocked in BLOCKED_HOSTS):
+        return blocked_hint(url)
+    parser = MetaParser()
+    parser.feed(fetch_html(url))
+    meta = parser.meta
+
+    nodes = []
+    for block in parser.jsonld:
+        flatten_jsonld(block, nodes)
+    business = next((node for node in nodes
+                     if node.get("name") and node_types(node) & BUSINESS_TYPES), None)
+
+    def tidy(value):
+        return SEPARATOR_SUFFIX.sub("", SITE_SUFFIX.sub("", value or "")).strip()
+
+    name = clean_text(business.get("name") if business else "", 120) \
+        or clean_text(tidy(parser.title), 120) \
+        or clean_text(tidy(meta.get("og:title") or meta.get("twitter:title")), 120)
+    labels = [label for label in (urllib.parse.urlsplit(url).hostname or "").split(".") if label]
+    brand = labels[-2] if len(labels) >= 2 else (labels[-1] if labels else "")
+    for suffix in (clean_text(meta.get("og:site_name"), 60), brand):
+        if suffix and name.lower().endswith(suffix.lower()):
+            name = name[:len(name) - len(suffix)].rstrip(" -|\u00b7\u2013\u2014")
+    if not name or name.lower() in ("instagram", "facebook", "yelp", "tiktok", "threads"):
+        return blocked_hint(url)
+    summary = clean_text(meta.get("og:description") or meta.get("twitter:description")
+                         or meta.get("description"), 500)
+    photo = meta.get("og:image") or meta.get("twitter:image") or ""
+    if not photo.startswith("https://"):
+        photo = ""
+    area = street_address(business) if business else ""
+    area = clean_text(area, 100)
+    if not name:
+        raise ValueError("No place name found in that link — fill in the form below")
+    return {"name": name, "area": area, "summary": summary,
+            "photo": photo, "source": url}
 
 
 def read_field(data, key, limit, required=False):
@@ -101,7 +287,10 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(size))
             if not isinstance(data, dict):
                 raise ValueError("Expected a JSON object")
-            if self.path == "/api/places":
+            if self.path == "/api/import":
+                url = read_field(data, "url", 500, True)
+                self.send(200, extract_place(url))
+            elif self.path == "/api/places":
                 place = {"id": uuid4().hex, "name": read_field(data, "name", 120, True)}
                 for key, limit in {"area": 100, "category": 60, "order": 180,
                                    "summary": 500, "source": 500, "photo": 500}.items():
