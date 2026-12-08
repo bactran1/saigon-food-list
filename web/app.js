@@ -564,6 +564,12 @@ byId('cuisine').onchange = render;
 byId('sort').onchange = render;
 byId('view-grid').onclick = () => setMode('grid');
 byId('view-map').onclick = () => setMode('map');
+
+const toTop = byId('to-top');
+const updateToTop = () => toTop.classList.toggle('show', window.scrollY > 480);
+toTop.onclick = () => window.scrollTo({top: 0});
+addEventListener('scroll', updateToTop, {passive: true});
+updateToTop();
 byId('add').onclick = () => {
   byId('import-status').textContent = '';
   byId('add-dialog').showModal();
