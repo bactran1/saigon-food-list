@@ -227,15 +227,22 @@ function card(place, index) {
       document.createTextNode(state.visited ? 'Visited' : 'Mark visited'));
   };
   paintVisited();
-  visited.onclick = () => change(place.id, 'visited', !state.visited, visited, false).then(ok => {
-    if (ok) {
-      state.visited = !state.visited;
-      paintVisited();
-      article.classList.toggle('visited-card', state.visited);
-      renderStats();
-      if (state.visited) toast('Nice — one more belly full! 🎉', 'good');
+  visited.onclick = async () => {
+    const nextVisited = !state.visited;
+    if (!await change(place.id, 'visited', nextVisited, visited, false)) return;
+    state.visited = nextVisited;
+    paintVisited();
+    article.classList.toggle('visited-card', state.visited);
+    if (nextVisited && !state.saved) {
+      if (await change(place.id, 'saved', true, save, false)) {
+        state.saved = true;
+        paintSave();
+      }
     }
-  });
+    renderStats();
+    renderNext();
+    if (state.visited) toast('Nice — one more belly full! 🎉', 'good');
+  };
 
   actions.append(save, visited, starRating(place, state));
   body.append(actions);
@@ -282,22 +289,23 @@ function card(place, index) {
 function renderStats() {
   const rated = trip.places.map(p => trip.state[p.id]?.rating || 0).filter(Boolean);
   const saved = trip.places.filter(p => trip.state[p.id]?.saved);
-  const visitedCount = saved.filter(p => trip.state[p.id]?.visited).length;
+  const onList = trip.places.filter(p => trip.state[p.id]?.saved || trip.state[p.id]?.visited);
+  const visitedCount = onList.filter(p => trip.state[p.id]?.visited).length;
   byId('stat-total').textContent = trip.places.length;
   byId('stat-saved').textContent = saved.length;
   byId('stat-visited').textContent = visitedCount;
   byId('stat-rating').textContent = rated.length
     ? (rated.reduce((a, b) => a + b, 0) / rated.length).toFixed(1) + '★' : '–';
 
-  byId('progress-text').textContent = visitedCount + '/' + saved.length;
-  const fraction = saved.length ? visitedCount / saved.length : 0;
+  byId('progress-text').textContent = visitedCount + '/' + onList.length;
+  const fraction = onList.length ? visitedCount / onList.length : 0;
   byId('ring-fill').style.strokeDashoffset = CIRC * (1 - fraction);
 
-  if (saved.length && visitedCount === saved.length && !celebrated) {
+  if (onList.length && visitedCount === onList.length && !celebrated) {
     celebrated = true;
     toast('🎉 Every saved spot visited — the trip is complete!', 'good');
   }
-  if (visitedCount < saved.length) celebrated = false;
+  if (visitedCount < onList.length) celebrated = false;
 }
 
 function renderNext() {
