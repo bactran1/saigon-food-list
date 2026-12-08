@@ -14,7 +14,8 @@ PASSWORD = os.getenv("APP_PASSWORD", "")
 PLACES = json.loads((ROOT / "places.json").read_text(encoding="utf-8"))
 IDS = {place["id"] for place in PLACES}
 STATIC = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
-          "/style.css": ("style.css", "text/css"), "/dish.svg": ("dish.svg", "image/svg+xml")}
+          "/style.css": ("style.css", "text/css"), "/dish.svg": ("dish.svg", "image/svg+xml"),
+          "/favicon.svg": ("favicon.svg", "image/svg+xml")}
 
 
 def connect():
@@ -49,7 +50,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' https:; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' https:; "
+            "style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
+            "frame-ancestors 'none'; base-uri 'none'")
         if challenge:
             self.send_header("WWW-Authenticate", 'Basic realm="Saigon Food List", charset="UTF-8"')
         self.end_headers()
