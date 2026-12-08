@@ -173,6 +173,57 @@ h1 em{color:var(--red)}
   padding:.4rem .9rem;font-size:.85rem;font-weight:600;
 }
 
+/* View toggle */
+.view-toggle{display:flex;gap:.25rem;background:var(--white);border:1px solid var(--line);border-radius:999px;padding:.25rem}
+.view-toggle button{
+  border:0;background:transparent;border-radius:999px;padding:.4rem .85rem;
+  font-weight:700;font-size:.85rem;color:var(--muted);transition:all .18s;white-space:nowrap;
+}
+.view-toggle button:hover{color:var(--ink)}
+.view-toggle button[aria-pressed=true]{background:var(--green);color:#fff;box-shadow:var(--shadow)}
+[data-theme=dark] .view-toggle button[aria-pressed=true]{color:#10231a}
+
+/* ————— Map view ————— */
+#map-panel{position:relative;z-index:0;margin:6px 0 18px}
+#map{
+  height:min(72vh,760px);min-height:420px;
+  border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);background:var(--line-soft);
+}
+[data-theme=dark] .leaflet-container{background:var(--line-soft)}
+[data-theme=dark] .leaflet-tile{filter:brightness(.72) invert(1) contrast(.92) hue-rotate(175deg) saturate(.6)}
+.pin-wrap{background:none;border:0}
+.pin{
+  display:block;width:16px;height:16px;
+  border-radius:999px 999px 999px 0;transform:rotate(-45deg);
+  border:2px solid #fff;box-shadow:0 2px 6px rgb(0 0 0/.35);
+  transition:transform .15s;
+}
+.pin:hover{transform:rotate(-45deg) scale(1.25)}
+.pin.visited{background:var(--green)}
+.pin.saved{background:var(--red)}
+.pin.plain{background:var(--gold)}
+.popup{display:grid;gap:.2rem;font:14px/1.45 var(--font-ui);min-width:190px}
+.popup strong{font-size:1rem;line-height:1.25}
+.popup span{color:var(--muted);font-size:.78rem}
+.popup em{font-style:normal;font-size:.85rem}
+.popup-open{
+  margin-top:.4rem;justify-self:start;border:1px solid var(--line);background:var(--white);
+  border-radius:999px;padding:.32rem .85rem;font-weight:700;font-size:.8rem;transition:all .15s;
+}
+.popup-open:hover{border-color:var(--green);color:var(--green);transform:translateY(-1px)}
+
+/* Address copy button */
+.address-row{display:flex;align-items:flex-start;gap:.45rem;width:100%}
+.address-row .address{flex:1}
+.copy-btn{
+  flex:none;margin-top:.1rem;border:1px solid var(--line);background:var(--white);
+  border-radius:8px;padding:.18rem .5rem;font-size:.85rem;line-height:1.2;color:var(--muted);
+  transition:all .15s;
+}
+.copy-btn:hover{color:var(--green);border-color:var(--green);transform:translateY(-1px);box-shadow:var(--shadow)}
+.copy-btn:active{transform:translateY(0) scale(.94)}
+
 /* ————— Section title ————— */
 .section-title{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 14px}
 .section-title h2{font:650 1.7rem/1.1 var(--font-display);margin:0}

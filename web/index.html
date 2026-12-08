@@ -9,7 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/vendor/leaflet.css">
 <link rel="stylesheet" href="/style.css">
+<script src="/vendor/leaflet.js" defer></script>
 <script src="/app.js" defer></script>
 </head>
 <body>
@@ -89,6 +91,10 @@
         <option value="rating">Highest rated</option>
         <option value="area">By area</option>
       </select>
+      <div class="view-toggle" role="group" aria-label="View mode">
+        <button id="view-grid" type="button" aria-pressed="true">▦ Grid</button>
+        <button id="view-map" type="button" aria-pressed="false">🗺 Map</button>
+      </div>
     </div>
   </section>
 
@@ -97,6 +103,7 @@
     <span id="count" role="status"></span>
   </div>
   <p id="error" role="alert" hidden></p>
+  <section id="map-panel" aria-label="Map of places" hidden><div id="map"></div></section>
   <section id="cards" class="cards" aria-label="Places" aria-busy="true"></section>
 
   <footer>

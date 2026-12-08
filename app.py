@@ -21,7 +21,9 @@ PLACES = json.loads((ROOT / "places.json").read_text(encoding="utf-8"))
 IDS = {place["id"] for place in PLACES}
 STATIC = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
           "/style.css": ("style.css", "text/css"), "/dish.svg": ("dish.svg", "image/svg+xml"),
-          "/favicon.svg": ("favicon.svg", "image/svg+xml")}
+          "/favicon.svg": ("favicon.svg", "image/svg+xml"),
+          "/vendor/leaflet.js": ("vendor/leaflet.js", "text/javascript"),
+          "/vendor/leaflet.css": ("vendor/leaflet.css", "text/css")}
 
 
 def connect():

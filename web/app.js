@@ -8,6 +8,9 @@ let trip = {places: [], state: {}};
 let view = 'all';
 let activeCategory = '';
 let celebrated = false;
+let mapMode = false;
+let map = null;
+let markerLayer = null;
 
 /* ————— helpers ————— */
 function element(tag, label = '', className = '') {
@@ -67,6 +70,29 @@ async function change(id, field, value, control, refresh = true) {
     return false;
   } finally {
     if (control) control.disabled = false;
+  }
+}
+
+async function copyAddress(text, button) {
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    ok = true;
+  } catch {
+    const scratch = element('textarea');
+    scratch.value = text;
+    scratch.style.cssText = 'position:fixed;opacity:0';
+    document.body.append(scratch);
+    scratch.select();
+    ok = document.execCommand('copy');
+    scratch.remove();
+  }
+  if (ok) {
+    button.textContent = '✓';
+    setTimeout(() => { button.textContent = '📋'; }, 1600);
+    toast('Address copied — paste it into Grab or Xanh SM', 'good');
+  } else {
+    toast('Could not copy — select the address manually', 'err');
   }
 }
 
@@ -193,7 +219,17 @@ function card(place, index) {
   eyebrow.append(element('span', place.category), element('span', '· ' + place.area));
   if (place.cuisine) eyebrow.append(element('span', '· ' + place.cuisine));
   body.append(eyebrow, element('h3', place.name));
-  if (place.address) body.append(element('p', place.address, 'address'));
+  if (place.address) {
+    const row = element('div', '', 'address-row');
+    row.append(element('p', place.address, 'address'));
+    const copy = element('button', '📋', 'copy-btn');
+    copy.type = 'button';
+    copy.title = 'Copy address for Grab / Xanh SM';
+    copy.setAttribute('aria-label', 'Copy the address of ' + place.name);
+    copy.onclick = () => copyAddress(place.address, copy);
+    row.append(copy);
+    body.append(row);
+  }
   if (place.guide) body.append(element('span', place.guide, 'guide'));
   if (place.summary) body.append(element('p', place.summary, 'summary'));
   if (place.order) {
@@ -378,8 +414,73 @@ function renderChips() {
   for (const name of Object.keys(counts)) if (!categories.includes(name)) make(name, name);
 }
 
+/* ————— map view ————— */
+function pinIcon(place) {
+  const state = trip.state[place.id] || {};
+  const kind = state.visited ? 'visited' : state.saved ? 'saved' : 'plain';
+  return L.divIcon({
+    className: 'pin-wrap',
+    html: '<span class="pin ' + kind + '"></span>',
+    iconSize: [18, 18], iconAnchor: [9, 9], popupAnchor: [0, -12]
+  });
+}
+
+function ensureMap() {
+  if (map) return;
+  map = L.map('map', {scrollWheelZoom: false});
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" '
+      + 'target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+  }).addTo(map);
+  markerLayer = L.layerGroup().addTo(map);
+}
+
+function renderMap(matches) {
+  ensureMap();
+  markerLayer.clearLayers();
+  const located = matches.filter(place =>
+    Number.isFinite(place.lat) && Number.isFinite(place.lon));
+  for (const place of located) {
+    const marker = L.marker([place.lat, place.lon], {icon: pinIcon(place), title: place.name});
+    const popup = element('div', '', 'popup');
+    popup.append(element('strong', place.name),
+      element('span', [place.category, place.area].filter(Boolean).join(' · ')));
+    if (place.order) popup.append(element('em', 'Order: ' + place.order));
+    const open = element('button', 'Open card', 'popup-open');
+    open.type = 'button';
+    open.onclick = () => {
+      map.closePopup();
+      setMode('grid');
+      const target = document.querySelector('[data-id="' + place.id + '"]');
+      if (target) {
+        target.scrollIntoView({behavior: 'smooth', block: 'center'});
+        target.style.outline = '3px solid var(--gold)';
+        setTimeout(() => { target.style.outline = ''; }, 2200);
+      }
+    };
+    popup.append(open);
+    marker.bindPopup(popup);
+    markerLayer.addLayer(marker);
+  }
+  if (located.length) {
+    map.fitBounds(L.latLngBounds(located.map(p => [p.lat, p.lon])).pad(0.25));
+  } else {
+    map.setView([10.7769, 106.7009], 12);
+  }
+  setTimeout(() => map.invalidateSize(), 60);
+}
+
+function setMode(mode) {
+  mapMode = mode === 'map';
+  byId('view-grid').setAttribute('aria-pressed', String(!mapMode));
+  byId('view-map').setAttribute('aria-pressed', String(mapMode));
+  history.replaceState(null, '', mapMode ? '#map' : location.pathname + location.search);
+  render();
+}
+
 /* ————— list rendering ————— */
-function render() {
+function computeMatches() {
   const search = normalize(byId('search').value.trim());
   const cuisine = byId('cuisine').value;
   const sort = byId('sort').value;
@@ -393,11 +494,20 @@ function render() {
   if (sort === 'name') matches.sort((a, b) => a.name.localeCompare(b.name));
   else if (sort === 'rating') matches.sort((a, b) => (trip.state[b.id]?.rating || 0) - (trip.state[a.id]?.rating || 0) || a.name.localeCompare(b.name));
   else if (sort === 'area') matches.sort((a, b) => (a.area || '').localeCompare(b.area || '') || a.name.localeCompare(b.name));
+  return matches;
+}
 
+function render() {
+  const matches = computeMatches();
   byId('heading').textContent = titles[view];
   byId('count').textContent = matches.length + (matches.length === 1 ? ' spot' : ' spots');
   const container = byId('cards');
-  if (matches.length) {
+  byId('map-panel').hidden = !mapMode;
+  container.hidden = mapMode;
+  if (mapMode) {
+    container.replaceChildren();
+    renderMap(matches);
+  } else if (matches.length) {
     container.replaceChildren(...matches.map(card));
   } else {
     const empty = element('div', '', 'empty');
@@ -452,6 +562,8 @@ document.querySelectorAll('[data-view]').forEach(button => button.onclick = () =
 byId('search').oninput = render;
 byId('cuisine').onchange = render;
 byId('sort').onchange = render;
+byId('view-grid').onclick = () => setMode('grid');
+byId('view-map').onclick = () => setMode('map');
 byId('add').onclick = () => {
   byId('import-status').textContent = '';
   byId('add-dialog').showModal();
@@ -527,7 +639,12 @@ byId('add-form').onsubmit = async event => {
 
 skeletons();
 api('/api/trip')
-  .then(data => { trip = data; renderChips(); render(); })
+  .then(data => {
+    trip = data;
+    renderChips();
+    render();
+    if (location.hash === '#map') setMode('map');
+  })
   .catch(error => {
     report(error);
     byId('cards').replaceChildren();
