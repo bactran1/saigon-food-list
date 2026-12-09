@@ -204,26 +204,39 @@ h1 em{color:var(--red)}
 .pin.saved{background:var(--red)}
 .pin.plain{background:var(--gold)}
 /* Leaflet chrome follows the app theme in both modes */
-.leaflet-popup-content-wrapper{background:var(--white);color:var(--ink);border-radius:12px;box-shadow:var(--shadow-lift)}
+.leaflet-popup-content-wrapper{background:var(--white);color:var(--ink);border-radius:14px;box-shadow:var(--shadow-lift)}
+.leaflet-popup-content{margin:0;line-height:1.45}
 .leaflet-popup-tip{background:var(--white)}
+.leaflet-container a.leaflet-popup-close-button{
+  width:32px;height:32px;top:8px;right:8px;padding:0;
+  display:grid;place-items:center;border-radius:999px;
+  background:rgb(15 22 17/.55);color:#fff;
+  font:700 18px/1 var(--font-ui);transition:background .15s,transform .15s;
+}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus{
+  background:rgb(15 22 17/.8);transform:scale(1.08);color:#fff;
+}
 .leaflet-bar a{background:var(--white);color:var(--ink);border-color:var(--line)}
 .leaflet-bar a:hover{background:var(--paper)}
 .leaflet-control-attribution{background:color-mix(in srgb,var(--paper) 85%,transparent);color:var(--muted)}
 .leaflet-control-attribution a{color:var(--green)}
 
-.popup{display:grid;gap:.2rem;font:14px/1.45 var(--font-ui);min-width:200px;color:var(--ink)}
+.popup{font:14px/1.45 var(--font-ui);color:var(--ink)}
 .popup-photo{
-  width:calc(100% + 4px);height:110px;object-fit:cover;
-  border-radius:8px;margin:0 0 .3rem;background:var(--gold-soft);
+  display:block;width:100%;height:126px;object-fit:cover;
+  border-radius:14px 14px 0 0;background:var(--gold-soft);
 }
-.popup strong{font-size:1rem;line-height:1.25}
-.popup span{color:var(--muted);font-size:.78rem}
-.popup em{font-style:normal;font-size:.85rem}
+.popup-body{display:grid;gap:.3rem;padding:12px 14px 14px}
+.popup strong{font-size:1.02rem;line-height:1.25;letter-spacing:-.01em}
+.popup span{color:var(--muted);font-size:.76rem;margin-top:-2px}
+.popup em{font-style:normal;font-size:.84rem;line-height:1.4}
 .popup-open{
-  margin-top:.4rem;justify-self:start;border:1px solid var(--line);background:var(--white);
-  border-radius:999px;padding:.32rem .85rem;font-weight:700;font-size:.8rem;transition:all .15s;
+  margin-top:6px;width:100%;border:1px solid var(--line);background:var(--white);
+  border-radius:999px;padding:.5rem .8rem;font-weight:700;font-size:.83rem;transition:all .15s;
 }
-.popup-open:hover{border-color:var(--green);color:var(--green);transform:translateY(-1px)}
+.popup-open:hover{border-color:var(--green);color:var(--green);transform:translateY(-1px);box-shadow:var(--shadow)}
+.popup-open:active{transform:translateY(0) scale(.98)}
 
 /* ————— Back to top ————— */
 .to-top{
