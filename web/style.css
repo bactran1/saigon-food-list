@@ -211,7 +211,11 @@ h1 em{color:var(--red)}
 .leaflet-control-attribution{background:color-mix(in srgb,var(--paper) 85%,transparent);color:var(--muted)}
 .leaflet-control-attribution a{color:var(--green)}
 
-.popup{display:grid;gap:.2rem;font:14px/1.45 var(--font-ui);min-width:190px;color:var(--ink)}
+.popup{display:grid;gap:.2rem;font:14px/1.45 var(--font-ui);min-width:200px;color:var(--ink)}
+.popup-photo{
+  width:calc(100% + 4px);height:110px;object-fit:cover;
+  border-radius:8px;margin:0 0 .3rem;background:var(--gold-soft);
+}
 .popup strong{font-size:1rem;line-height:1.25}
 .popup span{color:var(--muted);font-size:.78rem}
 .popup em{font-style:normal;font-size:.85rem}
