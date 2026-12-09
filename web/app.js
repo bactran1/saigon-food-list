@@ -444,7 +444,13 @@ function renderMap(matches) {
   for (const place of located) {
     const marker = L.marker([place.lat, place.lon], {icon: pinIcon(place), title: place.name});
     const popup = element('div', '', 'popup');
-    popup.append(element('strong', place.name),
+    const image = element('img');
+    image.className = 'popup-photo';
+    image.loading = 'lazy';
+    image.alt = place.name;
+    image.addEventListener('error', () => { image.src = '/dish.svg'; }, {once: true});
+    image.src = place.photo || place.photos?.[0]?.url || '/dish.svg';
+    popup.append(image, element('strong', place.name),
       element('span', [place.category, place.area].filter(Boolean).join(' · ')));
     if (place.order) popup.append(element('em', 'Order: ' + place.order));
     const open = element('button', 'Open card', 'popup-open');
