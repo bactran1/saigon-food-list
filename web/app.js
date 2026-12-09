@@ -450,9 +450,10 @@ function renderMap(matches) {
     image.alt = place.name;
     image.addEventListener('error', () => { image.src = '/dish.svg'; }, {once: true});
     image.src = place.photo || place.photos?.[0]?.url || '/dish.svg';
-    popup.append(image, element('strong', place.name),
+    const body = element('div', '', 'popup-body');
+    body.append(element('strong', place.name),
       element('span', [place.category, place.area].filter(Boolean).join(' · ')));
-    if (place.order) popup.append(element('em', 'Order: ' + place.order));
+    if (place.order) body.append(element('em', 'Order: ' + place.order));
     const open = element('button', 'Open card', 'popup-open');
     open.type = 'button';
     open.onclick = () => {
@@ -465,8 +466,9 @@ function renderMap(matches) {
         setTimeout(() => { target.style.outline = ''; }, 2200);
       }
     };
-    popup.append(open);
-    marker.bindPopup(popup);
+    body.append(open);
+    popup.append(image, body);
+    marker.bindPopup(popup, {maxWidth: 260, minWidth: 238, autoPanPadding: [16, 16]});
     markerLayer.addLayer(marker);
   }
   if (located.length) {
