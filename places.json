@@ -1454,9 +1454,9 @@
   {
     "id": "che-hien-khanh",
     "name": "Chè Hiển Khánh",
-    "area": "Kỳ Đồng area",
+    "area": "Bàn Cờ",
     "category": "Coffee & sweets",
-    "address": "16C Kỳ Đồng",
+    "address": "718 Nguyễn Đình Chiểu",
     "summary": "An old-school dessert shop for chilled chè.",
     "order": "Try chè thạch with jasmine-scented syrup.",
     "source": "https://vietnammm.com/che-hien-khanh/",
@@ -1464,8 +1464,8 @@
     "featured": false,
     "photo": "https://kenh14cdn.com/zoom/700_438/2017/dscf7516-1488556593871-0-0-2296-3675-crop-1488556636108.jpg",
     "credit": "https://kenh14.vn/tim-mot-sai-gon-xua-cu-ngot-thom-o-quan-che-nho-da-60-nam-tuoi-20170303141801177.chn",
-    "lat": 10.78089,
-    "lon": 106.68128
+    "lat": 10.78296,
+    "lon": 106.6938
   },
   {
     "id": "banh-mi-hoa-ma",
