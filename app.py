@@ -27,6 +27,35 @@ STATIC = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascri
           "/vendor/leaflet.css": ("vendor/leaflet.css", "text/css")}
 
 
+def read_line(path):
+    try:
+        return path.read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+
+
+def git_commit(root):
+    """Short hash of the checked-out commit, read from .git without the git binary."""
+    git = root / ".git"
+    head = read_line(git / "HEAD")
+    if head.startswith("ref:"):
+        ref = head[4:].strip()
+        head = read_line(git / ref) or next(
+            (line.split()[0] for line in read_line(git / "packed-refs").splitlines()
+             if line.endswith(" " + ref)), "")
+    return head[:7] if re.fullmatch(r"[0-9a-f]{40,64}", head) else ""
+
+
+def label(value):
+    return re.sub(r"[^0-9A-Za-z._+-]", "", value)[:40]
+
+
+# VERSION is bumped by hand with each release. The commit is baked into the
+# image at build time (see Dockerfile); a plain checkout falls back to .git.
+VERSION = label(read_line(ROOT / "VERSION")) or "dev"
+COMMIT = label(os.getenv("GIT_COMMIT", "") or read_line(ROOT / "COMMIT") or git_commit(ROOT))
+
+
 def connect():
     return sqlite3.connect(DB, timeout=10)
 
@@ -334,7 +363,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/health":
-            self.send(200, {"ok": True})
+            self.send(200, {"ok": True, "version": VERSION, "commit": COMMIT})
         elif not self.allowed():
             return
         elif self.path == "/api/trip":
