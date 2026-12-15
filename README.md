@@ -70,12 +70,17 @@ OpenStreetMap and need internet access.
 The starter guide is curated, with the source for each entry linked on its card.
 It was inspired by @ansapsaigon and does not import Instagram posts. Use **Add a
 spot** to save a place and its post link — paste a link and press **Import** to
-auto-fill the form from the page. Sites that publish page metadata (food blogs,
-news articles, restaurant pages) import cleanly; platforms that block automatic
-reading (Instagram, Facebook, Yelp, TikTok) still accept the link as the source
-so you can finish the details by hand. Imports only ever pre-fill the form —
-you confirm before anything is saved. An optional direct HTTPS image URL
-shows a photo in its card. External pictures need internet access and fall back
+auto-fill the form from the page. Sites that publish page metadata import
+cleanly: food blogs, news articles, restaurant pages, the MICHELIN Guide,
+Instagram posts and Facebook pages. Google Maps links (including
+maps.app.goo.gl short links) fill in the place name and address from the link
+itself. Sites that refuse automatic reading (Foody, Tripadvisor, Yelp,
+ShopeeFood, TikTok) still accept the link as the source so you can finish the
+details by hand. Photos imported from Instagram and Facebook use signed links
+that expire after a while; the card then falls back to the illustration.
+Imports only ever pre-fill the form — you confirm before anything is saved. An
+optional direct HTTPS image URL shows a photo in its card. External pictures
+need internet access and fall back
 to an illustration if blocked or removed. Maps & reviews opens public reviews
 and hours. In-app numeric ratings are your group's own. Michelin badges describe
 guide recognition and are separate from personal ratings.

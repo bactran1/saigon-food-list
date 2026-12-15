@@ -8,6 +8,7 @@ import os
 import re
 import socket
 import sqlite3
+import urllib.error
 import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -46,10 +47,16 @@ def init():
 
 MAX_IMPORT_BYTES = 2_000_000
 FETCH_TIMEOUT = 10
-BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-              "(KHTML, like Gecko) Chrome/125.0 Safari/537.36")
+
+# Identify honestly as a link-preview fetcher. Sites that publish Open Graph
+# metadata serve it to this; a half-complete browser impersonation gets a
+# JavaScript shell or an error page instead.
+PREVIEW_UA = "Mozilla/5.0 (compatible; SaigonFoodList/1.0; link-preview)"
+MAX_PHOTO_URL = 1000
+
 SITE_SUFFIX = re.compile(
-    r"\s*[|\u00b7\u2013\u2014-]\s*(Instagram|Facebook|Yelp|TikTok|Google Maps?|Microsoft Bing)\s*$",
+    r"\s*[|\u00b7\u2022\u2013\u2014-]\s*"
+    r"(Instagram|Facebook|Yelp|TikTok|Threads|Google Maps?|Microsoft Bing)\b[^|]{0,30}$",
     re.IGNORECASE)
 SEPARATOR_SUFFIX = re.compile(r"\s*[|\u00b7]\s*[^|\u00b7]{2,40}$")
 
@@ -72,22 +79,29 @@ def public_url(url):
     return url
 
 
+class Unreadable(Exception):
+    """The site answered, but with nothing an import can use."""
+
+
 def fetch_html(url):
+    """Return (page text, final URL after redirects)."""
     request = urllib.request.Request(url, headers={
-        "User-Agent": BROWSER_UA, "Accept": "text/html,application/xhtml+xml",
-        "Accept-Language": "en"})
+        "User-Agent": PREVIEW_UA, "Accept": "text/html,*/*"})
     try:
-        response = urllib.request.urlopen(request, timeout=FETCH_TIMEOUT)
+        with urllib.request.urlopen(request, timeout=FETCH_TIMEOUT) as response:
+            ctype = response.headers.get_content_type()
+            is_page = ctype in ("text/html", "application/xhtml+xml")
+            # Metadata lives in <head>, so a long page is cut off, not rejected.
+            raw = response.read(MAX_IMPORT_BYTES) if is_page else b""
+            final_url = response.geturl()
+    except urllib.error.HTTPError as err:
+        err.close()
+        raise Unreadable(f"refused automatic reading (HTTP {err.code})") from err
     except Exception as err:
-        raise ValueError("Could not fetch that link — check it and try again") from err
-    with response:
-        ctype = response.headers.get_content_type()
-        if ctype not in ("text/html", "application/xhtml+xml"):
-            raise ValueError("That link is not a web page")
-        raw = response.read(MAX_IMPORT_BYTES + 1)
-    if len(raw) > MAX_IMPORT_BYTES:
-        raise ValueError("That page is too large to import")
-    return raw.decode("utf-8", "replace")
+        raise ValueError("Could not reach that link — check it and try again") from err
+    if not is_page:
+        raise ValueError("That link is not a web page")
+    return raw.decode("utf-8", "replace"), final_url
 
 
 class MetaParser(html.parser.HTMLParser):
@@ -173,23 +187,67 @@ def clean_text(value, limit):
     return value[:limit].rstrip() if len(value) > limit else value
 
 
-BLOCKED_HOSTS = {"instagram.com", "facebook.com", "yelp.com", "tiktok.com",
-                 "threads.net", "threads.com", "x.com", "twitter.com"}
+GENERIC_NAMES = {"instagram", "facebook", "yelp", "tiktok", "threads", "google maps"}
+SECOND_LEVEL = {"com", "co", "net", "org", "edu", "gov"}
+MAPS_HOST = re.compile(r"(?:www\.|maps\.)?google\.[a-z]{2,3}(?:\.[a-z]{2})?")
+COORDS_ONLY = re.compile(r"[-+\d.,\s]+")
+INSTAGRAM_POST = re.compile(r'.+? on Instagram: "(.*?)"?\s*', re.DOTALL)
 
 
-def blocked_hint(url):
+def unreadable_hint(url, reason):
+    host = (urllib.parse.urlsplit(url).hostname or "This site").removeprefix("www.")
     return {"name": "", "area": "", "summary": "", "photo": "", "source": url,
-            "hint": "This platform blocks automatic reading, so the link is set as "
-                    "the source — fill in the details below."}
+            "hint": f"{host} {reason}, so the link is set as the source — "
+                    "fill in the details below."}
+
+
+def maps_place(url):
+    """Return the (name, address) a Google Maps URL carries, or None."""
+    parts = urllib.parse.urlsplit(url)
+    host = (parts.hostname or "").lower()
+    if not MAPS_HOST.fullmatch(host) or not (
+            parts.path.startswith("/maps") or host.startswith("maps.")):
+        return None
+    match = re.match(r"/maps/place/([^/@]+)", parts.path)
+    if match:
+        text = urllib.parse.unquote_plus(match.group(1))
+    else:
+        query = urllib.parse.parse_qs(parts.query)
+        text = (query.get("query") or query.get("q") or [""])[0]
+    text = clean_text(text, 300)
+    if not text or COORDS_ONLY.fullmatch(text):
+        return None
+    name, _, address = text.partition(", ")
+    return clean_text(name, 120), clean_text(address, 100)
+
+
+def caption_place(og_title):
+    """Split an Instagram post title into (first caption line, whole caption)."""
+    match = INSTAGRAM_POST.fullmatch(og_title or "")
+    if not match:
+        return None
+    caption = match.group(1).strip()
+    first = next((line.strip() for line in caption.splitlines() if line.strip()), "")
+    if not first:
+        return None
+    if len(first) > 80:
+        first = first[:79].rstrip() + "…"
+    return first, clean_text(caption, 500)
 
 
 def extract_place(url):
     url = public_url(url)
-    host = (urllib.parse.urlsplit(url).hostname or "").lower()
-    if any(host == blocked or host.endswith("." + blocked) for blocked in BLOCKED_HOSTS):
-        return blocked_hint(url)
+    found = maps_place(url)
+    if not found:
+        try:
+            page, final_url = fetch_html(url)
+        except Unreadable as err:
+            return unreadable_hint(url, str(err))
+        found = maps_place(final_url)
+    if found:
+        return {"name": found[0], "area": found[1], "summary": "", "photo": "", "source": url}
     parser = MetaParser()
-    parser.feed(fetch_html(url))
+    parser.feed(page)
     meta = parser.meta
 
     nodes = []
@@ -201,25 +259,37 @@ def extract_place(url):
     def tidy(value):
         return SEPARATOR_SUFFIX.sub("", SITE_SUFFIX.sub("", value or "")).strip()
 
-    name = clean_text(business.get("name") if business else "", 120) \
-        or clean_text(tidy(parser.title), 120) \
-        or clean_text(tidy(meta.get("og:title") or meta.get("twitter:title")), 120)
-    labels = [label for label in (urllib.parse.urlsplit(url).hostname or "").split(".") if label]
-    brand = labels[-2] if len(labels) >= 2 else (labels[-1] if labels else "")
-    for suffix in (clean_text(meta.get("og:site_name"), 60), brand):
-        if suffix and name.lower().endswith(suffix.lower()):
-            name = name[:len(name) - len(suffix)].rstrip(" -|\u00b7\u2013\u2014")
-    if not name or name.lower() in ("instagram", "facebook", "yelp", "tiktok", "threads"):
-        return blocked_hint(url)
-    summary = clean_text(meta.get("og:description") or meta.get("twitter:description")
-                         or meta.get("description"), 500)
+    host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    labels = [label for label in host.split(".") if label]
+    if len(labels) >= 3 and labels[-2] in SECOND_LEVEL:
+        brand = labels[-3]
+    else:
+        brand = labels[-2] if len(labels) >= 2 else (labels[-1] if labels else "")
+    social_title = meta.get("og:title") or meta.get("twitter:title")
+    post = None
+    if host == "instagram.com" or host.endswith(".instagram.com"):
+        post = caption_place(meta.get("og:title"))
+    if post:
+        name, summary = post
+    else:
+        # Open Graph titles are written for link previews; <title> is often
+        # just the site name or menu text on app-like pages, so it comes last.
+        name = clean_text(business.get("name") if business else "", 120) \
+            or clean_text(tidy(social_title), 120) \
+            or clean_text(tidy(parser.title), 120)
+        for suffix in (clean_text(meta.get("og:site_name"), 60), brand):
+            if suffix and name.lower().endswith(suffix.lower()):
+                name = name[:len(name) - len(suffix)].rstrip(" -|\u00b7\u2013\u2014")
+        if not business and not social_title and brand and name.lower().startswith(brand):
+            name = ""  # a bare <title> that leads with the site's own name is a generic shell
+        summary = clean_text(meta.get("og:description") or meta.get("twitter:description")
+                             or meta.get("description"), 500)
+    if not name or name.lower() in GENERIC_NAMES:
+        return unreadable_hint(url, "did not share any details for this link")
     photo = meta.get("og:image") or meta.get("twitter:image") or ""
-    if not photo.startswith("https://"):
+    if not photo.startswith("https://") or len(photo) > MAX_PHOTO_URL:
         photo = ""
-    area = street_address(business) if business else ""
-    area = clean_text(area, 100)
-    if not name:
-        raise ValueError("No place name found in that link — fill in the form below")
+    area = clean_text(street_address(business) if business else "", 100)
     return {"name": name, "area": area, "summary": summary,
             "photo": photo, "source": url}
 
@@ -301,7 +371,7 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path == "/api/places":
                 place = {"id": uuid4().hex, "name": read_field(data, "name", 120, True)}
                 for key, limit in {"area": 100, "category": 60, "order": 180,
-                                   "summary": 500, "source": 500, "photo": 500}.items():
+                                   "summary": 500, "source": 500, "photo": MAX_PHOTO_URL}.items():
                     place[key] = read_field(data, key, limit, key in ("area", "category"))
                 for key in ("source", "photo"):
                     if place[key] and not place[key].startswith("https://"):
