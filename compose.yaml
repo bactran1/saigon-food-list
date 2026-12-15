@@ -1,6 +1,9 @@
 services:
   saigon-food:
-    build: .
+    build:
+      context: .
+      args:
+        GIT_COMMIT: "${GIT_COMMIT:-}"
     restart: unless-stopped
     ports:
       - "${BIND_IP:-0.0.0.0}:${HOST_PORT:-8088}:8080"

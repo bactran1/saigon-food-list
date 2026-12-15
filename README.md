@@ -91,6 +91,15 @@ heading out.
 
 Use the **Northern Vietnamese** cuisine filter to find Hanoi-style dishes.
 
+## Version shown in the app
+
+The page footer shows the release number and the commit the running image was
+built from, for example `v1.0.0 · 75d101b`. `/health` returns the same two
+values. The release number comes from the `VERSION` file; bump it in the pull
+request that changes the app. The commit is read from the checkout's `.git`
+during `docker compose build`, so it needs no extra step; a build from an
+extracted archive without `.git` shows the release number alone.
+
 ## Automatic updates on a Debian Proxmox LXC
 
 The systemd timer checks GitHub `main` about every five minutes. The first run

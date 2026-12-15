@@ -578,6 +578,11 @@ const updateToTop = () => toTop.classList.toggle('show', window.scrollY > 480);
 toTop.onclick = () => window.scrollTo({top: 0});
 addEventListener('scroll', updateToTop, {passive: true});
 updateToTop();
+
+api('/health').then(info => {
+  byId('build').textContent = `v${info.version}` + (info.commit ? ` · ${info.commit}` : '');
+}).catch(() => {});
+
 byId('add').onclick = () => {
   byId('import-status').textContent = '';
   byId('add-dialog').showModal();

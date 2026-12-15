@@ -412,6 +412,7 @@ h1 em{color:var(--red)}
 /* ————— Footer ————— */
 footer{padding:40px 0 32px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line-soft);margin-top:36px}
 footer p{margin:.25rem 0}
+.build{font-size:.75rem;letter-spacing:.02em;font-variant-numeric:tabular-nums;min-height:1.2em}
 
 /* ————— Toasts ————— */
 .toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:90;display:grid;gap:8px;width:min(420px,92vw)}
