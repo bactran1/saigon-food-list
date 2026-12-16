@@ -11,5 +11,7 @@ services:
       - saigon-data:/data
     environment:
       APP_PASSWORD: "${APP_PASSWORD:-}"
+      LOOKUP_URL: "${LOOKUP_URL:-}"
+      LOOKUP_KEY: "${LOOKUP_KEY:-}"
 volumes:
   saigon-data:
