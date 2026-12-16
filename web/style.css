@@ -458,8 +458,8 @@ dialog .primary{margin-top:.4rem;justify-self:stretch}
 .secondary:hover{filter:brightness(1.04);transform:translateY(-1px);box-shadow:var(--shadow)}
 .secondary:active{transform:translateY(0) scale(.97)}
 
-.import-row{display:flex;gap:.55rem;align-items:end;margin:.2rem 0}
-.import-row .import-field{flex:1;min-width:0;margin:0}
+.import-row{display:flex;flex-wrap:wrap;gap:.55rem;align-items:end;margin:.2rem 0}
+.import-row .import-field{flex:1 1 14rem;min-width:0;margin:0}
 #import-status{font-size:.84rem;font-weight:600;margin:.15rem 0 .4rem;min-height:1.2em;color:var(--muted)}
 #import-status.ok{color:var(--green)}
 #import-status.bad{color:var(--red)}

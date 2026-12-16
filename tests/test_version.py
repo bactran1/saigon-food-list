@@ -71,7 +71,7 @@ class VersionTests(unittest.TestCase):
             with urllib.request.urlopen(url, timeout=5) as response:
                 body = json.loads(response.read())
             self.assertEqual(body, {"ok": True, "version": app.VERSION,
-                                    "commit": app.COMMIT})
+                                    "commit": app.COMMIT, "lookup": app.LOOKUP_ENABLED})
         finally:
             server.shutdown()
             server.server_close()

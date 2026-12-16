@@ -579,8 +579,11 @@ toTop.onclick = () => window.scrollTo({top: 0});
 addEventListener('scroll', updateToTop, {passive: true});
 updateToTop();
 
+let lookupEnabled = false;
 api('/health').then(info => {
   byId('build').textContent = `v${info.version}` + (info.commit ? ` · ${info.commit}` : '');
+  lookupEnabled = Boolean(info.lookup);
+  byId('ask').hidden = !lookupEnabled;
 }).catch(() => {});
 
 byId('add').onclick = () => {
@@ -601,7 +604,7 @@ const runImport = async () => {
     const form = byId('add-form');
     if (found.hint) {
       form.elements.source.value = found.source;
-      status.textContent = found.hint;
+      status.textContent = found.hint + (lookupEnabled ? ' Or press Ask Hermes to look it up.' : '');
       status.classList.add('bad');
       return;
     }
@@ -621,6 +624,48 @@ const runImport = async () => {
   }
 };
 byId('import').onclick = runImport;
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+const runLookup = async () => {
+  const status = byId('import-status');
+  const button = byId('ask');
+  const form = byId('add-form');
+  const url = byId('import-url').value.trim() || form.elements.source.value.trim();
+  status.className = '';
+  if (!url) { status.textContent = 'Paste a link first.'; return; }
+  button.disabled = true;
+  status.textContent = 'Hermes is looking it up — usually under a minute…';
+  try {
+    const hint = [form.elements.name.value, form.elements.summary.value]
+      .filter(Boolean).join('\n').slice(0, 1500);
+    const {id} = await api('/api/lookup', {url, hint});
+    let job = {status: 'pending'};
+    for (let tries = 0; job.status === 'pending' && tries < 90; tries++) {
+      await sleep(2000);
+      job = await api('/api/lookup/' + id);
+    }
+    if (job.status === 'pending') throw new Error('Hermes is taking too long.');
+    if (job.status !== 'done') throw new Error(job.error || 'The lookup failed.');
+    const found = job.result;
+    if (!found.name) throw new Error('Hermes could not pin this link to one place.');
+    form.elements.name.value = found.name;
+    if (found.area) form.elements.area.value = found.area;
+    if (found.category) form.elements.category.value = found.category;
+    if (found.order) form.elements.order.value = found.order;
+    if (found.summary) form.elements.summary.value = found.summary;
+    if (!form.elements.source.value) form.elements.source.value = url;
+    status.textContent = `✓ Hermes filled in the details (confidence: ${found.confidence}) — check them over and save.`;
+    status.classList.add('ok');
+    toast('Hermes found it ✓', 'good');
+  } catch (error) {
+    status.textContent = error.message + ' You can still fill in the form below.';
+    status.classList.add('bad');
+  } finally {
+    button.disabled = false;
+  }
+};
+byId('ask').onclick = runLookup;
 byId('import-url').addEventListener('keydown', event => {
   if (event.key === 'Enter') { event.preventDefault(); runImport(); }
 });

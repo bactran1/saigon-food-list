@@ -91,6 +91,27 @@ heading out.
 
 Use the **Northern Vietnamese** cuisine filter to find Hanoi-style dishes.
 
+## Ask Hermes (optional)
+
+**Add a spot** can hand a link to an agent that searches the web, for sites the
+built-in import cannot read (Foody, Tripadvisor, Yelp, ShopeeFood). It fills in
+the name, address, category, what to order and a one-line summary; you check
+them and save. A lookup usually takes under a minute.
+
+The button appears only when both settings are present in `.env`:
+
+```sh
+LOOKUP_URL=http://<agent-host>:8642/p/spotfinder/v1
+LOOKUP_KEY=<that endpoint's API key>
+```
+
+`LOOKUP_URL` is the `/v1` base of any OpenAI-compatible chat endpoint; the app
+must be able to reach it. Recreate the container after changing `.env`.
+
+The app sends the link and the text already in the form, never trip data. At
+most two lookups run at once. The agent's answer is treated as untrusted text:
+only the known fields are kept, each cut to the form's length limits.
+
 ## Version shown in the app
 
 The page footer shows the release number and the commit the running image was
