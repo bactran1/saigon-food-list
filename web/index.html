@@ -145,5 +145,16 @@
     <button class="primary" type="submit">Save to checklist</button>
   </form>
 </dialog>
+<dialog id="viewer" aria-label="Photos">
+  <div class="viewer-bar">
+    <span id="viewer-title"></span>
+    <span id="viewer-count" aria-live="polite"></span>
+    <a id="viewer-source" target="_blank" rel="noopener" hidden>Source</a>
+    <button type="button" id="viewer-close" class="icon-btn" aria-label="Close photos">×</button>
+  </div>
+  <div id="viewer-track" class="viewer-track" tabindex="0"></div>
+  <button type="button" id="viewer-prev" class="viewer-arrow prev" aria-label="Previous photo">‹</button>
+  <button type="button" id="viewer-next" class="viewer-arrow next" aria-label="Next photo">›</button>
+</dialog>
 </body>
 </html>
