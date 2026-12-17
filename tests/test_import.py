@@ -171,7 +171,7 @@ class ImportTests(unittest.TestCase):
         opener = mock.Mock(return_value=response)
         opener.return_value.__enter__ = mock.Mock(return_value=response)
         opener.return_value.__exit__ = mock.Mock(return_value=False)
-        with mock.patch.object(app.urllib.request, "urlopen", opener):
+        with mock.patch.object(app.OPENER, "open", opener):
             text, final_url = app.fetch_html("https://example.com/a")
         self.assertEqual(text, "<title>x</title>")
         self.assertEqual(final_url, "https://example.com/final")
@@ -181,14 +181,14 @@ class ImportTests(unittest.TestCase):
     def test_fetch_http_error_is_unreadable(self):
         error = urllib.error.HTTPError(
             "https://example.com/a", 403, "Forbidden", {}, io.BytesIO(b""))
-        with mock.patch.object(app.urllib.request, "urlopen",
+        with mock.patch.object(app.OPENER, "open",
                                side_effect=error):
             with self.assertRaises(app.Unreadable) as caught:
                 app.fetch_html("https://example.com/a")
         self.assertIn("HTTP 403", str(caught.exception))
 
     def test_fetch_network_error_is_value_error(self):
-        with mock.patch.object(app.urllib.request, "urlopen",
+        with mock.patch.object(app.OPENER, "open",
                                side_effect=urllib.error.URLError("down")):
             with self.assertRaises(ValueError):
                 app.fetch_html("https://example.com/a")

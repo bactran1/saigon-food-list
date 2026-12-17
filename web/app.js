@@ -673,6 +673,27 @@ byId('close').onclick = () => byId('add-dialog').close();
 byId('add-dialog').addEventListener('click', event => {
   if (event.target === byId('add-dialog')) byId('add-dialog').close();
 });
+/* ————— photos that arrive after a spot is saved ————— */
+let photoWatch = null;
+function watchPhotos() {
+  if (photoWatch || !trip.finding_photos?.length) return;
+  let tries = 0;
+  const stop = () => { clearInterval(photoWatch); photoWatch = null; };
+  photoWatch = setInterval(async () => {
+    if (++tries > 60) return stop();
+    // Redrawing the cards would drop what someone is typing, so wait for them.
+    if (document.activeElement?.matches('input, textarea')) return;
+    try {
+      const fresh = await api('/api/trip');
+      if (fresh.finding_photos.join() !== trip.finding_photos.join()) {
+        trip = fresh;
+        render();
+      }
+      if (!fresh.finding_photos.length) stop();
+    } catch { /* offline for a moment: the next tick tries again */ }
+  }, 5000);
+}
+
 byId('add-form').onsubmit = async event => {
   event.preventDefault();
   const form = event.currentTarget;
@@ -691,7 +712,8 @@ byId('add-form').onsubmit = async event => {
     activeCategory = '';
     renderChips();
     selectView(document.querySelector('[data-view=saved]'));
-    toast('Saved to your checklist ✓', 'good');
+    toast(trip.finding_photos?.includes(created.id) ? 'Saved ✓ — looking for photos…' : 'Saved to your checklist ✓', 'good');
+    watchPhotos();
     document.querySelector('[data-id="' + created.id + '"]')?.scrollIntoView({behavior: 'smooth', block: 'center'});
   } catch (error) {
     if (byId('add-dialog').open) byId('form-error').textContent = error.message;
@@ -707,6 +729,7 @@ api('/api/trip')
     trip = data;
     renderChips();
     render();
+    watchPhotos();
     if (location.hash === '#map') setMode('map');
   })
   .catch(error => {
