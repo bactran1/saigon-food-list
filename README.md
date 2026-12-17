@@ -91,6 +91,23 @@ heading out.
 
 Use the **Northern Vietnamese** cuisine filter to find Hanoi-style dishes.
 
+## Pictures for added spots
+
+A spot you add gets its pictures by itself, a few seconds to a minute after you
+save it. The app looks at the picture link you gave (if any), the preview
+picture of the source link, and, when Ask Hermes is set up, the preview
+pictures of up to six pages about the place that the agent finds. It keeps up
+to four. Logos are left out where the app can tell: it skips the profile
+picture of a Facebook, Instagram or TikTok account and any PNG or GIF it finds
+by itself. A picture link you type in is used whatever its format.
+
+The app stores its own copy of each picture in the data volume (`photos/`
+next to the database), so they stay when Instagram or Facebook links expire.
+Each picture links back to the page it came from. Spots saved before this
+version are filled in when the container starts. Without Ask Hermes only the
+first two sources are used, so a spot added from a Google Maps link or typed
+in by hand keeps the illustration.
+
 ## Ask Hermes (optional)
 
 **Add a spot** can hand a link to an agent that searches the web, for sites the
