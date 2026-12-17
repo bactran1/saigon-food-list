@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+import struct
 import sys
 import tempfile
 import threading
@@ -18,6 +19,14 @@ JPEG = b"\xff\xd8\xff\xe0" + b"j" * 20000
 PNG = b"\x89PNG\r\n\x1a\n" + b"p" * 20000
 GIF = b"GIF89a" + b"g" * 20000
 WEBP = b"RIFF\x00\x00\x00\x00WEBP" + b"w" * 20000
+
+
+def jpeg(width, height, size=20000, marker=0xC0):
+    """A JPEG header that declares width x height, padded to `size` bytes."""
+    head = (b"\xff\xd8\xff\xe0" + (16).to_bytes(2, "big") + b"JFIF\x00" + b"\x00" * 9
+            + bytes([0xFF, marker]) + (17).to_bytes(2, "big") + b"\x08"
+            + struct.pack(">HH", height, width) + b"\x03" + b"\x00" * 9)
+    return head + b"j" * (size - len(head))
 
 
 def opening(data):
@@ -153,7 +162,7 @@ class PhotoTests(TempData):
                                            "https://example.org/b")
         self.assertEqual(new.full_url, "https://example.org/b")
 
-    def test_page_photo(self):
+    def test_page_pictures(self):
         def page(head, final):
             return mock.patch.object(app, "fetch_html",
                                      return_value=("<html><head>" + head + "</head></html>", final))
@@ -161,24 +170,24 @@ class PhotoTests(TempData):
         final = "https://site.example/post/1"
         with mock.patch.object(app, "public_url", side_effect=lambda u: u):
             with page('<meta property="og:image" content="https://cdn.example/a.jpg">', final):
-                self.assertEqual(app.page_photo("https://site.example/post/1"),
+                self.assertEqual(app.page_pictures("https://site.example/post/1")[0],
                                  "https://cdn.example/a.jpg")
             with page('<meta property="og:image" content="/img/a.jpg">', final):
-                self.assertEqual(app.page_photo("https://site.example/post/1"),
+                self.assertEqual(app.page_pictures("https://site.example/post/1")[0],
                                  "https://site.example/img/a.jpg")
             with page('<meta property="og:image" content="//cdn.example/a.jpg">', final):
-                self.assertEqual(app.page_photo("https://site.example/post/1"),
+                self.assertEqual(app.page_pictures("https://site.example/post/1")[0],
                                  "https://cdn.example/a.jpg")
             with page('<meta name="twitter:image" content="https://cdn.example/t.jpg">', final):
-                self.assertEqual(app.page_photo("https://site.example/post/1"),
+                self.assertEqual(app.page_pictures("https://site.example/post/1")[0],
                                  "https://cdn.example/t.jpg")
             with page('<title>x</title>', final):
-                self.assertEqual(app.page_photo("https://site.example/post/1"), "")
+                self.assertEqual(app.page_pictures("https://site.example/post/1"), ("", []))
             with mock.patch.object(app, "fetch_html",
                                    side_effect=app.Unreadable("refused")):
-                self.assertEqual(app.page_photo("https://site.example/post/1"), "")
+                self.assertEqual(app.page_pictures("https://site.example/post/1"), ("", []))
 
-    def test_page_photo_ignores_google_maps(self):
+    def test_page_pictures_ignores_google_maps(self):
         head = ('<meta property="og:image" '
                 'content="https://maps.google.com/maps/api/staticmap?center=1,2">')
         with mock.patch.object(app, "public_url", side_effect=lambda u: u), \
@@ -186,7 +195,7 @@ class PhotoTests(TempData):
                                   return_value=("<html><head>" + head + "</head></html>",
                                                 "https://www.google.com/maps/place/"
                                                 "Secret+Garden+Restaurant/data=x")):
-            self.assertEqual(app.page_photo("https://maps.app.goo.gl/AbC"), "")
+            self.assertEqual(app.page_pictures("https://maps.app.goo.gl/AbC"), ("", []))
 
     def test_photo_pages_off_without_agent(self):
         with mock.patch.object(app, "LOOKUP_ENABLED", False), \
@@ -209,9 +218,9 @@ class PhotoTests(TempData):
 
     def test_photo_pages_caps_and_survives_bad_replies(self):
         with mock.patch.object(app, "LOOKUP_ENABLED", True):
-            eight = json.dumps({"pages": ["https://x.example/%d" % i for i in range(8)]})
-            with mock.patch.object(app, "agent_reply", return_value=eight):
-                self.assertEqual(len(app.photo_pages({"name": "n", "area": "a"})), 6)
+            twelve = json.dumps({"pages": ["https://x.example/%d" % i for i in range(12)]})
+            with mock.patch.object(app, "agent_reply", return_value=twelve):
+                self.assertEqual(len(app.photo_pages({"name": "n", "area": "a"})), 10)
             for reply_text in ("I found nothing.", '{"pages": "x"}', '{"other": 1}'):
                 with mock.patch.object(app, "agent_reply", return_value=reply_text):
                     self.assertEqual(app.photo_pages({"name": "n", "area": "a"}), [])
@@ -222,15 +231,16 @@ class PhotoTests(TempData):
     def test_find_photos_order_and_credit(self):
         place = {"name": "n", "area": "a", "source": "https://src.example/p",
                  "photo": "https://img.example/user.jpg"}
-        with mock.patch.object(app, "page_photo",
-                               side_effect=lambda u: "https://og.example/"
-                               + u.rsplit("/", 1)[1] + ".jpg") as pages_mock, \
+        with mock.patch.object(app, "page_pictures",
+                               side_effect=lambda u: ("https://og.example/"
+                                                      + u.rsplit("/", 1)[1] + ".jpg", []),
+                               ) as pages_mock, \
                 mock.patch.object(app, "photo_pages",
                                   return_value=["https://src.example/p",
                                                 "https://blog.example/b",
                                                 "https://ig.example/c"]), \
                 mock.patch.object(app, "download_photo",
-                                  side_effect=lambda u, any_format=False: "/photos/"
+                                  side_effect=lambda u, any_format=False, min_side=0: "/photos/"
                                   + u.rsplit("/", 1)[1]) as download:
             result = app.find_photos(place)
         self.assertEqual(result, [
@@ -240,38 +250,39 @@ class PhotoTests(TempData):
             {"url": "/photos/c.jpg", "credit": "https://ig.example/c"}])
         self.assertEqual(pages_mock.call_count, 3)
         calls = download.call_args_list
-        self.assertEqual(calls[0].args, ("https://img.example/user.jpg", True))
+        self.assertEqual(calls[0].args, ("https://img.example/user.jpg", True, 0))
         for call in calls[1:]:
-            self.assertEqual(call.args[1], False)
+            self.assertIs(call.args[1], False)
+            self.assertEqual(call.args[2], app.MIN_PHOTO_SIDE)
 
     def test_find_photos_drops_duplicates_and_failures(self):
         place = {"name": "n", "area": "a"}
         pages = ["https://a.example/1", "https://a.example/2", "https://a.example/3"]
         with mock.patch.object(app, "photo_pages", return_value=pages), \
-                mock.patch.object(app, "page_photo",
-                                  return_value="https://og.example/x.jpg"), \
+                mock.patch.object(app, "page_pictures",
+                                  return_value=("https://og.example/x.jpg", [])), \
                 mock.patch.object(app, "download_photo",
                                   return_value="/photos/same.jpg"):
             self.assertEqual(len(app.find_photos(place)), 1)
         with mock.patch.object(app, "photo_pages", return_value=pages), \
-                mock.patch.object(app, "page_photo",
-                                  return_value="https://og.example/x.jpg"), \
+                mock.patch.object(app, "page_pictures",
+                                  return_value=("https://og.example/x.jpg", [])), \
                 mock.patch.object(app, "download_photo", return_value=""):
             self.assertEqual(app.find_photos(place), [])
         with mock.patch.object(app, "photo_pages", return_value=pages), \
-                mock.patch.object(app, "page_photo", return_value=""), \
+                mock.patch.object(app, "page_pictures", return_value=("", [])), \
                 mock.patch.object(app, "download_photo") as download:
             self.assertEqual(app.find_photos(place), [])
             download.assert_not_called()
 
     def test_find_photos_stops_at_the_limit(self):
         place = {"name": "n", "area": "a"}
-        pages = ["https://p.example/%d" % i for i in range(1, 7)]
+        pages = ["https://p.example/%d" % i for i in range(1, 13)]
         with mock.patch.object(app, "photo_pages", return_value=pages), \
-                mock.patch.object(app, "page_photo",
-                                  side_effect=lambda u: u + ".jpg") as og_mock, \
+                mock.patch.object(app, "page_pictures",
+                                  side_effect=lambda u: (u + ".jpg", [])) as og_mock, \
                 mock.patch.object(app, "download_photo",
-                                  side_effect=lambda u, any_format=False: "/photos/"
+                                  side_effect=lambda u, any_format=False, min_side=0: "/photos/"
                                   + u.rsplit("/", 1)[1]):
             result = app.find_photos(place)
         self.assertEqual(len(result), app.MAX_PHOTOS)
@@ -302,31 +313,31 @@ class PhotoTests(TempData):
                     "https://notfacebook.com/shioyavietnam"):
             self.assertFalse(app.profile_page(url), url)
 
-    def test_page_photo_skips_profiles_without_reading_them(self):
+    def test_page_pictures_skips_profiles_without_reading_them(self):
         with mock.patch.object(app, "public_url", side_effect=lambda u: u), \
                 mock.patch.object(app, "fetch_html") as fetch:
-            self.assertEqual(app.page_photo("https://www.facebook.com/shioyavietnam"), "")
+            self.assertEqual(app.page_pictures("https://www.facebook.com/shioyavietnam"), ("", []))
         fetch.assert_not_called()
 
-    def test_page_photo_skips_a_redirect_to_a_profile(self):
+    def test_page_pictures_skips_a_redirect_to_a_profile(self):
         with mock.patch.object(app, "public_url", side_effect=lambda u: u), \
                 mock.patch.object(app, "fetch_html",
                                   return_value=('<html><head><meta property="og:image" '
                                                 'content="https://cdn.example/a.jpg">'
                                                 '</head></html>',
                                                 "https://www.instagram.com/shioya.vietnam/")):
-            self.assertEqual(app.page_photo("https://short.example/x"), "")
+            self.assertEqual(app.page_pictures("https://short.example/x"), ("", []))
 
     def test_find_photos_asks_again_when_nothing_found(self):
         place = {"name": "n", "area": "a", "source": "", "photo": ""}
         with mock.patch.object(app, "photo_pages",
                                side_effect=[["https://a.example/1"],
                                             ["https://a.example/1", "https://b.example/2"]]) as pages_mock, \
-                mock.patch.object(app, "page_photo",
-                                  side_effect=lambda u: "" if u.endswith("/1")
-                                  else "https://og.example/2.jpg") as og_mock, \
+                mock.patch.object(app, "page_pictures",
+                                  side_effect=lambda u: ("" if u.endswith("/1")
+                                                         else "https://og.example/2.jpg", [])) as og_mock, \
                 mock.patch.object(app, "download_photo",
-                                  side_effect=lambda u, any_format=False: "/photos/2.jpg"):
+                                  side_effect=lambda u, any_format=False, min_side=0: "/photos/2.jpg"):
             result = app.find_photos(place)
         self.assertEqual(result, [{"url": "/photos/2.jpg", "credit": "https://b.example/2"}])
         self.assertEqual(pages_mock.call_count, 2)
@@ -336,10 +347,10 @@ class PhotoTests(TempData):
         place = {"name": "n", "area": "a"}
         with mock.patch.object(app, "photo_pages",
                                return_value=["https://a.example/1"]) as pages_mock, \
-                mock.patch.object(app, "page_photo",
-                                  return_value="https://og.example/1.jpg"), \
+                mock.patch.object(app, "page_pictures",
+                                  return_value=("https://og.example/1.jpg", [])), \
                 mock.patch.object(app, "download_photo",
-                                  side_effect=lambda u, any_format=False: "/photos/1.jpg"):
+                                  side_effect=lambda u, any_format=False, min_side=0: "/photos/1.jpg"):
             result = app.find_photos(place)
         self.assertEqual(result, [{"url": "/photos/1.jpg", "credit": "https://a.example/1"}])
         self.assertEqual(pages_mock.call_count, 1)
@@ -402,12 +413,247 @@ class PhotoTests(TempData):
         printed.assert_called_once()
 
     def test_queue_missing_photos(self):
-        self.add_place("has", photo="/photos/" + "a" * 24 + ".jpg")
+        self.add_place("done", photo="/photos/" + "a" * 24 + ".jpg",
+                       photo_pass=app.PHOTO_PASS)
+        self.add_place("old", photo="/photos/" + "b" * 24 + ".jpg")
         self.add_place("remote", photo="https://img.example/x.jpg")
         self.add_place("none", photo="")
         self.add_place("nokey")
         app.queue_missing_photos()
-        self.assertEqual(app.PHOTO_PENDING, {"remote", "none", "nokey"})
+        self.assertEqual(app.PHOTO_PENDING - app.IDS, {"old", "remote", "none", "nokey"})
+
+    def test_photo_size(self):
+        self.assertEqual(app.photo_size(jpeg(640, 480)), (640, 480))
+        self.assertEqual(app.photo_size(jpeg(361, 640, marker=0xC2)), (361, 640))
+        self.assertEqual(app.photo_size(b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\rIHDR"
+                                        + struct.pack(">II", 800, 600) + b"\x00" * 20),
+                         (800, 600))
+        self.assertEqual(app.photo_size(b"GIF89a" + struct.pack("<HH", 320, 240) + b"\x00" * 20),
+                         (320, 240))
+        self.assertEqual(app.photo_size(b"RIFF\x00\x00\x00\x00WEBPVP8X"
+                                        + (10).to_bytes(4, "little") + b"\x00" * 4
+                                        + (1023).to_bytes(3, "little")
+                                        + (767).to_bytes(3, "little")),
+                         (1024, 768))
+        self.assertEqual(app.photo_size(b"RIFF\x00\x00\x00\x00WEBPVP8 " + b"\x00" * 4
+                                        + b"\x00\x00\x00\x9d\x01\x2a"
+                                        + struct.pack("<HH", 500, 281) + b"\x00" * 10),
+                         (500, 281))
+        self.assertEqual(app.photo_size(b"RIFF\x00\x00\x00\x00WEBPVP8L" + b"\x00" * 4
+                                        + b"\x2f"
+                                        + ((400 - 1) | ((300 - 1) << 14)).to_bytes(4, "little")
+                                        + b"\x00" * 10),
+                         (400, 300))
+        self.assertEqual(app.photo_size(b"<html>" + b"x" * 100), (0, 0))
+        self.assertEqual(app.photo_size(JPEG), (0, 0))
+        self.assertEqual(app.photo_size(b"\xff\xd8\xff"), (0, 0))
+        self.assertEqual(app.photo_size(b""), (0, 0))
+
+    def test_download_checks_the_size(self):
+        for data, min_side, want in ((jpeg(640, 480), 400, ".jpg"),
+                                     (jpeg(640, 480), 500, ""),
+                                     (JPEG, 250, ""),
+                                     (JPEG, 0, ".jpg")):
+            with mock.patch.object(app, "public_url", side_effect=lambda u: u), \
+                    mock.patch.object(app.OPENER, "open",
+                                      side_effect=lambda *a, **k: opening(data)(*a, **k)):
+                result = app.download_photo("https://cdn.example/a", False, min_side)
+            if want == "":
+                self.assertEqual(result, "")
+            else:
+                self.assertTrue(result.endswith(want), result)
+
+    def test_parser_collects_image_addresses(self):
+        parser = app.MetaParser()
+        parser.feed('<img src="/a.jpg">'
+                    '<img src="data:image/gif;base64,AAAA" data-src="https://cdn.example/b.jpg">'
+                    '<img data-lazy-src="https://cdn.example/c.jpg" src="/placeholder.gif">'
+                    '<img src="/a.jpg">'
+                    '<img src="data:image/gif;base64,AAAA">'
+                    '<img alt="x">')
+        self.assertEqual(parser.images,
+                         ["/a.jpg", "https://cdn.example/b.jpg", "https://cdn.example/c.jpg"])
+
+    def test_page_pictures_lists_pictures_inside(self):
+        imgs = ["/wp/a.jpg", "https://cdn.example/og.jpg", "https://cdn.example/b.webp?w=800",
+                "https://cdn.example/c.png", "https://cdn.example/icons/d.jpg",
+                "http://cdn.example/e.jpg", "https://cdn.example/site-logo.jpg",
+                "https://cdn.example/noext"]
+        imgs += ["https://cdn.example/n%d.jpg" % i for i in range(10)]
+        body = "".join('<img src="%s">' % src for src in imgs)
+        html = ('<html><head><meta property="og:image" content="https://cdn.example/og.jpg">'
+                '</head><body>' + body + '</body></html>')
+        with mock.patch.object(app, "public_url", side_effect=lambda u: u), \
+                mock.patch.object(app, "fetch_html",
+                                  return_value=(html, "https://site.example/post/1")):
+            preview, inside = app.page_pictures("https://site.example/post/1")
+        self.assertEqual(preview, "https://cdn.example/og.jpg")
+        self.assertEqual(inside[:3], ["https://site.example/wp/a.jpg",
+                                      "https://cdn.example/b.webp?w=800",
+                                      "https://cdn.example/n0.jpg"])
+        self.assertEqual(len(inside), app.INSIDE_CANDIDATES)
+        for excluded in ("https://cdn.example/og.jpg", "https://cdn.example/c.png",
+                         "https://cdn.example/icons/d.jpg", "http://cdn.example/e.jpg",
+                         "https://cdn.example/site-logo.jpg", "https://cdn.example/noext"):
+            self.assertNotIn(excluded, inside)
+
+    def test_find_photos_fills_up_from_inside_the_pages(self):
+        place = {"name": "n", "area": "a"}
+        with mock.patch.object(app, "photo_pages",
+                               return_value=["https://a.example/1", "https://b.example/2"]), \
+                mock.patch.object(app, "page_pictures",
+                                  side_effect=lambda u: {
+                                      "https://a.example/1": ("https://og.example/1.jpg",
+                                                              ["https://a.example/i1.jpg",
+                                                               "https://a.example/i2.jpg",
+                                                               "https://a.example/i3.jpg"]),
+                                      "https://b.example/2": ("", ["https://b.example/j1.jpg"]),
+                                  }[u]), \
+                mock.patch.object(app, "download_photo",
+                                  side_effect=lambda u, any_format=False, min_side=0: "/photos/"
+                                  + u.rsplit("/", 1)[1]) as dl:
+            result = app.find_photos(place)
+        self.assertEqual(result, [
+            {"url": "/photos/1.jpg", "credit": "https://a.example/1"},
+            {"url": "/photos/i1.jpg", "credit": "https://a.example/1"},
+            {"url": "/photos/i2.jpg", "credit": "https://a.example/1"},
+            {"url": "/photos/j1.jpg", "credit": "https://b.example/2"}])
+        self.assertNotIn(mock.call("https://a.example/i3.jpg", False, app.MIN_INSIDE_SIDE),
+                         dl.call_args_list)
+        calls = [call for call in dl.call_args_list
+                 if call.args[0] == "https://a.example/i1.jpg"]
+        self.assertEqual(calls[0].args, ("https://a.example/i1.jpg", False, app.MIN_INSIDE_SIDE))
+
+    def test_find_photos_inside_counts_only_kept_pictures(self):
+        place = {"name": "n", "area": "a"}
+        pages = ["https://a.example/1"]
+        with mock.patch.object(app, "photo_pages", return_value=pages), \
+                mock.patch.object(app, "page_pictures",
+                                  return_value=("", ["https://a.example/bad.jpg",
+                                                     "https://a.example/i1.jpg",
+                                                     "https://a.example/i2.jpg",
+                                                     "https://a.example/i3.jpg"])), \
+                mock.patch.object(app, "download_photo",
+                                  side_effect=lambda u, any_format=False, min_side=0:
+                                  "" if u.endswith("bad.jpg") else "/photos/"
+                                  + u.rsplit("/", 1)[1]):
+            result = app.find_photos(place)
+        self.assertEqual([photo["url"] for photo in result],
+                         ["/photos/i1.jpg", "/photos/i2.jpg"])
+
+    def test_find_photos_limit_and_have(self):
+        place = {"name": "n", "area": "a"}
+        pages = ["https://p.example/%d" % i for i in range(1, 6)]
+
+        def run(limit=app.MAX_PHOTOS, have=()):
+            with mock.patch.object(app, "photo_pages", return_value=pages), \
+                    mock.patch.object(app, "page_pictures",
+                                      side_effect=lambda u: ("https://og.example/"
+                                                             + u.rsplit("/", 1)[1] + ".jpg", [])) \
+                    as og, \
+                    mock.patch.object(app, "download_photo",
+                                      side_effect=lambda u, any_format=False, min_side=0:
+                                      "/photos/" + u.rsplit("/", 1)[1]) as dl:
+                result = app.find_photos(place, limit, have)
+            return result, og, dl
+
+        result, og, _ = run(2)
+        self.assertEqual(len(result), 2)
+        self.assertEqual(og.call_count, 2)
+
+        result, _, dl = run(8, {"https://og.example/1.jpg"})
+        self.assertFalse(any(call.args[0] == "https://og.example/1.jpg"
+                             for call in dl.call_args_list))
+        self.assertEqual(len(result), 4)
+
+        result, _, _ = run(8, {"/photos/2.jpg"})
+        self.assertNotIn("/photos/2.jpg", [photo["url"] for photo in result])
+        self.assertEqual(len(result), 4)
+
+        with mock.patch.object(app, "photo_pages") as pages_mock:
+            self.assertEqual(app.find_photos(place, 0), [])
+        pages_mock.assert_not_called()
+
+    def test_listed_photos(self):
+        self.assertEqual(app.listed_photos({"photo": "https://a/1.jpg", "credit": "c",
+                                            "photos": [{"url": "https://a/2.jpg", "credit": "d"},
+                                                       {"credit": "no url"}]}),
+                         [{"url": "https://a/1.jpg", "credit": "c"},
+                          {"url": "https://a/2.jpg", "credit": "d"}])
+        self.assertEqual(app.listed_photos({"name": "x"}), [])
+        self.assertEqual(app.listed_photos({"photo": "https://a/1.jpg"}),
+                         [{"url": "https://a/1.jpg", "credit": ""}])
+
+    def test_store_photos_tops_up_a_spot(self):
+        self.add_place("p1", photo="/photos/a.jpg", credit="https://src.example/p",
+                       photos=[{"url": "/photos/b.jpg", "credit": "c1"}])
+        with mock.patch.object(app, "find_photos",
+                               return_value=[{"url": "/photos/n.jpg", "credit": "c2"}]) as find:
+            app.store_photos("p1")
+        stored = self.stored("p1")
+        self.assertEqual(stored["photo"], "/photos/a.jpg")
+        self.assertEqual(stored["credit"], "https://src.example/p")
+        self.assertEqual(stored["photos"],
+                         [{"url": "/photos/b.jpg", "credit": "c1"},
+                          {"url": "/photos/n.jpg", "credit": "c2"}])
+        self.assertEqual(stored["photo_pass"], app.PHOTO_PASS)
+        self.assertEqual(find.call_args.args[1], app.MAX_PHOTOS - 2)
+        self.assertEqual(find.call_args.args[2], {"/photos/a.jpg", "/photos/b.jpg"})
+
+    def test_store_photos_marks_the_pass_when_nothing_new(self):
+        self.add_place("p1", photo="/photos/a.jpg")
+        with mock.patch.object(app, "find_photos", return_value=[]):
+            app.store_photos("p1")
+        stored = self.stored("p1")
+        self.assertEqual(stored["photo"], "/photos/a.jpg")
+        self.assertEqual(stored["photos"], [])
+        self.assertEqual(stored["photo_pass"], app.PHOTO_PASS)
+
+    def test_store_catalog_photos(self):
+        place = app.PLACES[0]
+        found = [{"url": "/photos/x.jpg", "credit": "https://p.example/1"}]
+        with mock.patch.object(app, "find_photos", return_value=found) as find:
+            app.store_catalog_photos(place["id"])
+        with app.connect() as db:
+            row = db.execute("SELECT data FROM extra_photos WHERE id = ?",
+                             (place["id"],)).fetchone()
+        self.assertEqual(json.loads(row[0]), found)
+        self.assertEqual(find.call_args.args[0]["name"], place["name"])
+        self.assertNotIn("photo", find.call_args.args[0])
+        self.assertEqual(find.call_args.args[1],
+                         max(app.MIN_CATALOG_EXTRA, app.MAX_PHOTOS - len(app.listed_photos(place))))
+        self.assertEqual(find.call_args.args[2],
+                         {photo["url"] for photo in app.listed_photos(place)})
+        with mock.patch.object(app, "find_photos", return_value=[]):
+            app.store_catalog_photos(app.PLACES[1]["id"])
+        with app.connect() as db:
+            row = db.execute("SELECT 1 FROM extra_photos WHERE id = ?",
+                             (app.PLACES[1]["id"],)).fetchone()
+        self.assertIsNone(row)
+
+    def test_queue_missing_photos_covers_the_catalog(self):
+        first = app.PLACES[0]["id"]
+        second = app.PLACES[1]["id"]
+        with app.connect() as db:
+            db.execute("INSERT INTO extra_photos VALUES (?, ?)", (first, "[]"))
+            db.execute("INSERT INTO trip(id, hidden) VALUES (?, 1)", (second,))
+        app.queue_missing_photos()
+        self.assertEqual(app.PHOTO_PENDING & app.IDS, app.IDS - {first, second})
+
+    def test_added_spots_go_before_built_in_places(self):
+        catalog_id = app.PLACES[0]["id"]
+        app.queue_photos(catalog_id)
+        app.queue_photos("custom-a")
+        with mock.patch.object(app, "store_photos") as store, \
+                mock.patch.object(app, "store_catalog_photos") as store_catalog:
+            app.photo_step()
+        store.assert_called_once_with("custom-a")
+        store_catalog.assert_not_called()
+        with mock.patch.object(app, "store_photos"), \
+                mock.patch.object(app, "store_catalog_photos") as store_catalog:
+            app.photo_step()
+        store_catalog.assert_called_once_with(catalog_id)
+        self.assertEqual(app.PHOTO_PENDING, set())
 
 
 class PhotoHttpTests(TempData):
@@ -436,8 +682,23 @@ class PhotoHttpTests(TempData):
         self.assertEqual(json.loads(body)["finding_photos"], [])
         app.queue_photos("zz")
         app.queue_photos("aa")
+        app.queue_photos(next(iter(app.IDS)))  # a built-in place fills up quietly
         status, _, body = self.get("/api/trip")
         self.assertEqual(json.loads(body)["finding_photos"], ["aa", "zz"])
+
+    def test_trip_adds_found_pictures_to_built_in_places(self):
+        place = app.PLACES[0]
+        other = app.PLACES[1]
+        extra = [{"url": "/photos/" + "c" * 24 + ".jpg", "credit": "https://p.example/1"}]
+        with app.connect() as db:
+            db.execute("INSERT INTO extra_photos VALUES (?, ?)",
+                       (place["id"], json.dumps(extra)))
+        status, _, body = self.get("/api/trip")
+        self.assertEqual(status, 200)
+        by_id = {item["id"]: item for item in json.loads(body)["places"]}
+        self.assertEqual(by_id[place["id"]]["photos"], (place.get("photos") or []) + extra)
+        self.assertEqual(by_id[other["id"]], other)
+        self.assertNotIn(extra[0], app.PLACES[0].get("photos") or [])
 
     def test_stored_photo_is_served(self):
         name = "a" * 24 + ".jpg"
