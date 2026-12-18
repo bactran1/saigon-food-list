@@ -301,6 +301,9 @@ h1 em{color:var(--red)}
 .photo-track:focus-visible{outline-offset:-4px}
 .photo-slide{position:relative;flex:0 0 100%;scroll-snap-align:start}
 .photo-slide img{inset:0}
+.photo-slide img{cursor:zoom-in}
+.photo-slide.plain img{cursor:default}
+.visual [hidden]{display:none}
 .photo-arrow,.photo-count,.photo-dots{position:absolute;z-index:4}
 .photo-arrow{
   top:50%;transform:translateY(-50%);width:38px;height:38px;padding:0;
@@ -470,6 +473,44 @@ dialog .primary{margin-top:.4rem;justify-self:stretch}
 }
 
 /* ————— Responsive ————— */
+/* ————— Photo viewer ————— */
+#viewer{
+  width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0;
+  border:0;border-radius:0;background:rgb(12 16 13/.97);color:#fff;overflow:hidden;
+}
+#viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#viewer::backdrop{background:rgb(12 16 13/.97)}
+#viewer [hidden]{display:none}
+html:has(#viewer[open]){overflow:hidden}
+.viewer-bar{display:flex;align-items:center;gap:.8rem;padding:.7rem 1rem;font-size:.9rem}
+#viewer-title{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#viewer-count{font-variant-numeric:tabular-nums;opacity:.8}
+#viewer-source{color:#fff;font-size:.8rem;font-weight:700}
+#viewer .icon-btn{background:rgb(255 255 255/.16);color:#fff;border:0}
+.viewer-track{
+  display:flex;min-height:0;overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none;
+}
+.viewer-track::-webkit-scrollbar{display:none}
+.viewer-track:focus-visible{outline:none}
+.viewer-slide{
+  flex:0 0 100%;min-width:0;scroll-snap-align:center;display:grid;place-items:center;
+  padding:0 clamp(8px,6vw,72px) 16px;
+}
+.viewer-slide img{
+  max-width:100%;max-height:calc(100dvh - 5rem);width:auto;height:auto;
+  object-fit:contain;border-radius:6px;
+}
+.viewer-arrow{
+  position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;padding:0;
+  border:0;border-radius:999px;background:rgb(255 255 255/.16);color:#fff;
+  font-size:1.7rem;line-height:1;display:grid;place-items:center;
+}
+.viewer-arrow:hover{background:rgb(255 255 255/.3)}
+.viewer-arrow.prev{left:10px}
+.viewer-arrow.next{right:10px}
+@media(hover:none){.viewer-arrow{display:none}}
+
 @media(max-width:900px){
   .hero{grid-template-columns:1fr;gap:1.6rem;align-items:start}
   .ticket{max-width:30rem}

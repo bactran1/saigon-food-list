@@ -97,25 +97,61 @@ async function copyAddress(text, button) {
 }
 
 /* ————— photo gallery ————— */
+function illustrationSlide() {
+  const slide = element('div', '', 'photo-slide plain');
+  const image = element('img');
+  image.alt = '';
+  image.src = '/dish.svg';
+  slide.append(image);
+  return slide;
+}
+
 function photoGallery(place) {
   const visual = element('div', '', 'visual');
+  // Only pictures that still load stay in `photos`: a dead link is dropped from
+  // the card, and the full-screen viewer is given the same list.
   const photos = [place.photo && {url: place.photo, credit: place.credit},
-    ...(place.photos || [])].filter(Boolean);
-  if (!photos.length) photos.push({url: '/dish.svg'});
-  const fallback = photos.length === 1 && photos[0].url === '/dish.svg';
-
+    ...(place.photos || [])].filter(photo => photo && photo.url);
   const track = element('div', '', 'photo-track');
-  visual.append(track);
-  photos.forEach((photo, index) => {
+  track.setAttribute('role', 'region');
+  track.setAttribute('aria-label', 'Photos of ' + place.name);
+  const count = element('span', '', 'photo-count');
+  count.setAttribute('aria-live', 'polite');
+  const dots = element('div', '', 'photo-dots');
+  dots.setAttribute('aria-hidden', 'true');
+  const arrows = [];
+  const current = () => Math.max(0, Math.min(photos.length - 1,
+    Math.round(track.scrollLeft / (track.clientWidth || 1))));
+
+  function sync() {
+    const many = photos.length > 1;
+    for (const control of [count, dots, ...arrows]) control.hidden = !many;
+    if (photos.length) track.tabIndex = 0; else track.removeAttribute('tabindex');
+    const index = current();
+    [...dots.children].forEach((dot, i) => dot.classList.toggle('on', i === index));
+    const label = (index + 1) + ' / ' + photos.length;
+    if (count.textContent !== label) count.textContent = label;
+  }
+  function move(direction) {
+    const next = (current() + direction + photos.length) % photos.length;
+    track.scrollTo({left: next * track.clientWidth, behavior: 'smooth'});
+  }
+
+  for (const photo of [...photos]) {
     const slide = element('div', '', 'photo-slide');
     const image = element('img');
     image.loading = 'lazy';
-    image.alt = fallback ? '' : place.name + ' — photo ' + (index + 1);
+    image.alt = place.name + ' — photo';
     image.addEventListener('error', () => {
-      image.alt = '';
-      image.src = '/dish.svg';
-      slide.querySelector('.credit')?.remove();
+      const index = photos.indexOf(photo);
+      if (index < 0) return;
+      photos.splice(index, 1);
+      slide.remove();
+      dots.children[index]?.remove();
+      if (!photos.length) track.append(illustrationSlide());
+      sync();
     }, {once: true});
+    image.addEventListener('click', () => openViewer(place.name, photos, photos.indexOf(photo)));
     image.src = photo.url;
     slide.append(image);
     if (photo.credit) {
@@ -124,33 +160,21 @@ function photoGallery(place) {
       slide.append(credit);
     }
     track.append(slide);
-  });
-  if (photos.length === 1) return visual;
+    dots.append(element('i'));
+  }
+  if (!photos.length) track.append(illustrationSlide());
+  visual.append(track);
 
-  track.tabIndex = 0;
-  track.setAttribute('role', 'region');
-  track.setAttribute('aria-label', 'Photos of ' + place.name);
-  const count = element('span', '1 / ' + photos.length, 'photo-count');
-  count.setAttribute('aria-live', 'polite');
-  const dots = element('div', '', 'photo-dots');
-  dots.setAttribute('aria-hidden', 'true');
-  for (let i = 0; i < photos.length; i++) dots.append(element('i', '', i ? '' : 'on'));
-  const current = () => Math.round(track.scrollLeft / (track.clientWidth || 1));
-  function move(direction) {
-    const next = (current() + direction + photos.length) % photos.length;
-    track.scrollTo({left: next * track.clientWidth, behavior: 'smooth'});
-  }
-  function syncDots() {
-    const index = current();
-    [...dots.children].forEach((dot, i) => dot.classList.toggle('on', i === index));
-    const label = (index + 1) + ' / ' + photos.length;
-    if (count.textContent !== label) count.textContent = label;
-  }
-  track.addEventListener('scroll', syncDots, {passive: true});
+  track.addEventListener('scroll', sync, {passive: true});
   track.addEventListener('keydown', event => {
-    if (event.target !== track || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-    event.preventDefault();
-    move(event.key === 'ArrowLeft' ? -1 : 1);
+    if (event.target !== track || !photos.length) return;
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      openViewer(place.name, photos, current());
+    } else if (photos.length > 1 && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+      event.preventDefault();
+      move(event.key === 'ArrowLeft' ? -1 : 1);
+    }
   });
   for (const [cls, symbol, label] of [
     ['prev', '‹', 'Previous photo'], ['next', '›', 'Next photo']
@@ -159,11 +183,80 @@ function photoGallery(place) {
     button.type = 'button';
     button.setAttribute('aria-label', label);
     button.onclick = () => move(cls === 'prev' ? -1 : 1);
+    arrows.push(button);
     visual.append(button);
   }
   visual.append(count, dots);
+  sync();
   return visual;
 }
+
+/* ————— full-screen photo viewer ————— */
+const viewer = byId('viewer');
+const viewerTrack = byId('viewer-track');
+let viewerPhotos = [];
+const viewerIndex = () => Math.max(0, Math.min(viewerPhotos.length - 1,
+  Math.round(viewerTrack.scrollLeft / (viewerTrack.clientWidth || 1))));
+
+function syncViewer() {
+  const index = viewerIndex();
+  const many = viewerPhotos.length > 1;
+  byId('viewer-count').textContent = many ? (index + 1) + ' / ' + viewerPhotos.length : '';
+  byId('viewer-prev').hidden = byId('viewer-next').hidden = !many;
+  const credit = viewerPhotos[index]?.credit;
+  byId('viewer-source').hidden = !credit;
+  if (credit) byId('viewer-source').href = credit;
+}
+
+function moveViewer(direction) {
+  if (viewerPhotos.length < 2) return;
+  const next = (viewerIndex() + direction + viewerPhotos.length) % viewerPhotos.length;
+  viewerTrack.scrollTo({left: next * viewerTrack.clientWidth, behavior: 'smooth'});
+}
+
+function openViewer(title, photos, index) {
+  if (!photos.length) return;
+  viewerPhotos = [...photos];
+  byId('viewer-title').textContent = title;
+  viewerTrack.replaceChildren(...viewerPhotos.map(photo => {
+    const slide = element('div', '', 'viewer-slide');
+    const image = element('img');
+    image.alt = title + ' — photo';
+    image.addEventListener('error', () => {
+      const at = viewerPhotos.indexOf(photo);
+      if (at < 0) return;
+      viewerPhotos.splice(at, 1);
+      slide.remove();
+      if (viewerPhotos.length) syncViewer(); else viewer.close();
+    }, {once: true});
+    image.src = photo.url;
+    slide.append(image);
+    return slide;
+  }));
+  viewer.showModal();
+  viewerTrack.scrollTo({left: Math.max(index, 0) * viewerTrack.clientWidth, behavior: 'instant'});
+  syncViewer();
+  viewerTrack.focus();
+}
+
+viewerTrack.addEventListener('scroll', syncViewer, {passive: true});
+byId('viewer-prev').onclick = () => moveViewer(-1);
+byId('viewer-next').onclick = () => moveViewer(1);
+byId('viewer-close').onclick = () => viewer.close();
+viewer.addEventListener('keydown', event => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  moveViewer(event.key === 'ArrowLeft' ? -1 : 1);
+});
+// A click on the dark area around the picture closes the viewer.
+viewer.addEventListener('click', event => {
+  if (event.target === viewer || event.target === viewerTrack ||
+      event.target.classList.contains('viewer-slide')) viewer.close();
+});
+viewer.addEventListener('close', () => {
+  viewerPhotos = [];
+  viewerTrack.replaceChildren();
+});
 
 /* ————— star rating ————— */
 function starRating(place, state) {

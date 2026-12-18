@@ -91,15 +91,19 @@ heading out.
 
 Use the **Northern Vietnamese** cuisine filter to find Hanoi-style dishes.
 
-## Pictures for added spots
+## Pictures
 
 A spot you add gets its pictures by itself, a few seconds to a minute after you
 save it. The app looks at the picture link you gave (if any), the preview
-picture of the source link, and, when Ask Hermes is set up, the preview
-pictures of up to six pages about the place that the agent finds. It keeps up
-to four. Logos are left out where the app can tell: it skips the profile
-picture of a Facebook, Instagram or TikTok account and any PNG or GIF it finds
-by itself. A picture link you type in is used whatever its format.
+picture of the source link, and, when Ask Hermes is set up, the preview pictures
+of up to ten pages about the place that the agent finds. It keeps up to eight:
+each page's preview picture first, then larger photos from inside those pages.
+Logos are left out where the app can tell: it skips the profile picture of a
+Facebook, Instagram or TikTok account and any PNG or GIF it finds by itself. A
+picture link you type in is used whatever its format. Pictures inside a page are
+taken only from the site that serves its preview picture, and those inside a
+link to another page (a nearby place, an advert) are skipped. A second size of a
+picture the card already has is not added.
 
 The app stores its own copy of each picture in the data volume (`photos/`
 next to the database), so they stay when Instagram or Facebook links expire.
@@ -107,6 +111,13 @@ Each picture links back to the page it came from. Spots saved before this
 version are filled in when the container starts. Without Ask Hermes only the
 first two sources are used, so a spot added from a Google Maps link or typed
 in by hand keeps the illustration.
+
+The built-in places get extra pictures from their own source page, once, in the
+background after the app starts. The agent is not asked for them, so this works
+without Ask Hermes. Places people add always go first.
+
+Tap a picture to open it full screen and swipe, or use the arrow keys, to see
+the others. A picture whose link no longer works is left out of the card.
 
 ## Ask Hermes (optional)
 
