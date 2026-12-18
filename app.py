@@ -74,7 +74,8 @@ def init():
     with connect() as db:
         db.execute("PRAGMA journal_mode=WAL")
         db.execute("CREATE TABLE IF NOT EXISTS custom (id TEXT PRIMARY KEY, data TEXT NOT NULL)")
-        db.execute("CREATE TABLE IF NOT EXISTS extra_photos (id TEXT PRIMARY KEY, data TEXT NOT NULL)")
+        db.execute("CREATE TABLE IF NOT EXISTS catalog_photos "
+                   "(id TEXT PRIMARY KEY, pass INTEGER NOT NULL, data TEXT NOT NULL)")
         db.execute("""CREATE TABLE IF NOT EXISTS trip (
             id TEXT PRIMARY KEY, saved INTEGER NOT NULL DEFAULT 0,
             visited INTEGER NOT NULL DEFAULT 0, rating INTEGER NOT NULL DEFAULT 0,
@@ -155,18 +156,39 @@ def fetch_html(url):
     return raw.decode("utf-8", "replace"), final_url
 
 
+IMAGE_EXT = re.compile(r"\.(?:jpe?g|png|gif|webp|avif)$", re.IGNORECASE)
+NOT_A_PHOTO_CLASS = re.compile(r"logo|avatar|emoji|icon", re.IGNORECASE)
+
+
 class MetaParser(html.parser.HTMLParser):
-    """Collect meta tags, JSON-LD blocks and image addresses from a page."""
+    """Collect meta tags, JSON-LD blocks and image addresses from a page.
+
+    An image inside a link to another page is left out: it is a card for
+    something else (a nearby place, a related article, an advert). An image
+    that links to an image file is kept: that is a gallery's larger copy.
+    An image inside <noscript> counts like any other: galleries that load
+    their pictures by script keep the real address there.
+    """
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.meta = {}
         self.jsonld = []
         self.images = []
+        self._link = None  # href of the <a> being read
         self._in_jsonld = False
         self._buffer = ""
         self.title = ""
         self._in_title = False
+
+    def _links_elsewhere(self):
+        link = self._link
+        if not link or link.startswith(("#", "javascript:")):
+            return False
+        try:
+            return not IMAGE_EXT.search(urllib.parse.urlsplit(link).path)
+        except ValueError:
+            return True
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -178,7 +200,11 @@ class MetaParser(html.parser.HTMLParser):
             self._in_jsonld, self._buffer = True, ""
         elif tag == "title":
             self._in_title = True
+        elif tag == "a":
+            self._link = (attrs.get("href") or "").strip()
         elif tag == "img":
+            if self._links_elsewhere() or NOT_A_PHOTO_CLASS.search(attrs.get("class") or ""):
+                return
             # Lazy-loading pages keep the real address in a data attribute.
             for key in ("data-src", "data-lazy-src", "data-original", "src"):
                 value = (attrs.get(key) or "").strip()
@@ -196,6 +222,8 @@ class MetaParser(html.parser.HTMLParser):
                 pass
         elif tag == "title":
             self._in_title = False
+        elif tag == "a":
+            self._link = None
 
     def handle_data(self, data):
         if self._in_jsonld:
@@ -472,13 +500,14 @@ MIN_INSIDE_SIDE = 400  # stricter for pictures taken from inside a page
 MAX_INSIDE_PER_PAGE = 2
 INSIDE_CANDIDATES = 8
 MIN_CATALOG_EXTRA = 3  # a built-in place gets at least this many found pictures
-PHOTO_PASS = 2  # raise to make every added spot go through the finder once more
+PHOTO_PASS = 2  # raise to make every place go through the finder once more
 PHOTO_MAGIC = ((b"\xff\xd8\xff", "jpg"), (b"\x89PNG\r\n\x1a\n", "png"),
                (b"GIF87a", "gif"), (b"GIF89a", "gif"))
 PHOTO_MIME = {"jpg": "image/jpeg", "png": "image/png", "gif": "image/gif", "webp": "image/webp"}
 PHOTO_NAME = re.compile(r"[0-9a-f]{24}\.(?:jpg|png|gif|webp)")
 NOT_A_PHOTO = re.compile(r"logo|avatar|favicon|sprite|placeholder|staticmap", re.IGNORECASE)
-NOT_INSIDE = re.compile(r"icon|emoji|badge|button|banner|gravatar|spinner|loading", re.IGNORECASE)
+NOT_INSIDE = re.compile(r"icon|emoji|badge|button|banner|gravatar|spinner|loading"
+                        r"|template|promo|advert|sponsor|navigation", re.IGNORECASE)
 INSIDE_EXT = re.compile(r"\.(?:jpe?g|webp)$", re.IGNORECASE)
 PHOTO_PROMPT = """Find web pages that show photos of this food spot.
 
@@ -595,11 +624,29 @@ def download_photo(url, any_format=False, min_side=0):
     return "/photos/" + name
 
 
+def photo_key(url):
+    """Two addresses with the same key show the same photo.
+
+    Image services hand out one photo in several sizes and formats that differ
+    only in the query string (?format=webp&w=500), so the query is ignored when
+    the path itself names an image file.
+    """
+    try:
+        parts = urllib.parse.urlsplit(url)
+    except ValueError:
+        return url
+    if IMAGE_EXT.search(parts.path):
+        return parts.netloc.lower() + parts.path
+    return url
+
+
 def page_pictures(url):
     """What a web page offers: (its preview picture, pictures inside the page).
 
     The preview picture (og:image) is the page's own choice and is used first.
-    The pictures inside the page only fill a card up afterwards.
+    The pictures inside the page only fill a card up afterwards, and only
+    those served by the same host as the preview picture: what a page shows
+    from elsewhere mostly belongs to other articles. No preview, none inside.
     """
     try:
         if profile_page(url):
@@ -613,13 +660,21 @@ def page_pictures(url):
         return "", []
     preview = parser.meta.get("og:image") or parser.meta.get("twitter:image") or ""
     preview = urllib.parse.urljoin(final_url, preview) if preview else ""
-    inside = []
-    for image in parser.images:
-        image = urllib.parse.urljoin(final_url, image)
-        path = urllib.parse.urlsplit(image).path
-        if (image.startswith("https://") and image != preview and image not in inside
-                and INSIDE_EXT.search(path) and not NOT_A_PHOTO.search(path)
-                and not NOT_INSIDE.search(path)):
+    inside, seen = [], {photo_key(preview)}
+    try:
+        host = urllib.parse.urlsplit(preview).netloc.lower()
+    except ValueError:
+        host = ""
+    for image in parser.images if host else []:
+        try:
+            image = urllib.parse.urljoin(final_url, image)
+            parts = urllib.parse.urlsplit(image)
+        except ValueError:
+            continue
+        if (image.startswith("https://") and parts.netloc.lower() == host
+                and photo_key(image) not in seen and INSIDE_EXT.search(parts.path)
+                and not NOT_A_PHOTO.search(parts.path) and not NOT_INSIDE.search(parts.path)):
+            seen.add(photo_key(image))
             inside.append(image)
     return preview, inside[:INSIDE_CANDIDATES]
 
@@ -638,22 +693,25 @@ def photo_pages(place):
         return []
 
 
-def find_photos(place, limit=MAX_PHOTOS, have=()):
+def find_photos(place, limit=MAX_PHOTOS, have=(), search=True):
     """Local copies of up to `limit` pictures of a place, as [{"url", "credit"}].
 
     `have` holds the pictures the place already shows (links or local paths),
-    so that none is added a second time.
+    so that none is added a second time. With `search` off the lookup agent is
+    not asked: only the place's own picture link and source page are used.
     """
     found = []
     if limit <= 0:
         return found
+    have_keys = {photo_key(url) for url in have}
 
     def keep(image_url, credit, any_format=False, min_side=MIN_PHOTO_SIDE):
-        if not image_url or image_url in have or len(found) >= limit:
+        if not image_url or len(found) >= limit or photo_key(image_url) in have_keys:
             return
         local = download_photo(image_url, any_format, min_side)
         if local and local not in have and all(local != photo["url"] for photo in found):
             found.append({"url": local, "credit": credit})
+            have_keys.add(photo_key(image_url))
 
     source = place.get("source") or ""
     photo = place.get("photo") or ""
@@ -670,7 +728,7 @@ def find_photos(place, limit=MAX_PHOTOS, have=()):
 
     if source:
         read_page(source)
-    for _ in range(2):  # search results vary: ask once more when the first answer led nowhere
+    for _ in range(2 if search else 0):  # results vary: ask once more when the first answer led nowhere
         for page in photo_pages(place):
             if len(found) >= limit:
                 break
@@ -716,17 +774,21 @@ def store_photos(place_id):
 
 
 def store_catalog_photos(place_id):
-    """Find extra pictures for a built-in place; they are shown after the catalog's own."""
+    """Take extra pictures for a built-in place from its own source page.
+
+    They are shown after the catalog's own. The lookup agent is not asked: a
+    pass over the whole catalog would keep it busy for about an hour.
+    """
     place = BY_ID[place_id]
     listed = listed_photos(place)
     area = ", ".join(part for part in (place.get("address"), place.get("area")) if part)
     found = find_photos({"name": place["name"], "area": area, "source": place.get("source") or ""},
                         max(MIN_CATALOG_EXTRA, MAX_PHOTOS - len(listed)),
-                        {photo["url"] for photo in listed})
+                        {photo["url"] for photo in listed}, search=False)
     if found:  # nothing found: no row, so the place is tried again at the next start
         with connect() as db:
-            db.execute("INSERT OR REPLACE INTO extra_photos VALUES (?, ?)",
-                       (place_id, json.dumps(found)))
+            db.execute("INSERT OR REPLACE INTO catalog_photos VALUES (?, ?, ?)",
+                       (place_id, PHOTO_PASS, json.dumps(found)))
 
 
 def queue_photos(place_id):
@@ -741,12 +803,13 @@ def queue_missing_photos():
     """Queue the places the finder still owes pictures (runs at start).
 
     Added spots: those without a local picture, and those last handled by an
-    older finder. Built-in places: those without a row of extra pictures,
-    unless someone removed the place from the list.
+    older finder. Built-in places: those without extra pictures from the
+    current finder, unless someone removed the place from the list.
     """
     with connect() as db:
         rows = db.execute("SELECT id, data FROM custom").fetchall()
-        done = {row[0] for row in db.execute("SELECT id FROM extra_photos")}
+        done = {row[0] for row in db.execute(
+            "SELECT id FROM catalog_photos WHERE pass = ?", (PHOTO_PASS,))}
         hidden = {row[0] for row in db.execute("SELECT id FROM trip WHERE hidden = 1")}
     for place_id, data in rows:
         place = json.loads(data)
@@ -827,7 +890,7 @@ class Handler(BaseHTTPRequestHandler):
                          for row in db.execute(
                              "SELECT id, saved, visited, rating, notes, hidden FROM trip")}
                 extra = {row[0]: json.loads(row[1])
-                         for row in db.execute("SELECT id, data FROM extra_photos")}
+                         for row in db.execute("SELECT id, data FROM catalog_photos")}
             catalog = [{**place, "photos": (place.get("photos") or []) + extra[place["id"]]}
                        if place["id"] in extra else place for place in PLACES]
             places = [place for place in catalog + custom
