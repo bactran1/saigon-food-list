@@ -29,6 +29,9 @@ PASSWORD = os.getenv("APP_PASSWORD", "")
 PLACES = json.loads((ROOT / "places.json").read_text(encoding="utf-8"))
 IDS = {place["id"] for place in PLACES}
 BY_ID = {place["id"]: place for place in PLACES}
+# Pictures picked by hand for a built-in place; the finder copies them. Kept out of PLACES,
+# which is sent to every browser.
+MORE = {place["id"]: place.pop("more") for place in PLACES if "more" in place}
 STATIC = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
           "/style.css": ("style.css", "text/css"), "/dish.svg": ("dish.svg", "image/svg+xml"),
           "/favicon.svg": ("favicon.svg", "image/svg+xml"),
@@ -157,6 +160,7 @@ def fetch_html(url):
 
 
 IMAGE_EXT = re.compile(r"\.(?:jpe?g|png|gif|webp|avif)$", re.IGNORECASE)
+CONTENT_NAME = re.compile(r"[0-9a-f]{32}\.(?:jpe?g|png|gif|webp|avif)", re.IGNORECASE)
 NOT_A_PHOTO_CLASS = re.compile(r"logo|avatar|emoji|icon", re.IGNORECASE)
 
 
@@ -500,7 +504,7 @@ MIN_INSIDE_SIDE = 400  # stricter for pictures taken from inside a page
 MAX_INSIDE_PER_PAGE = 2
 INSIDE_CANDIDATES = 8
 MIN_CATALOG_EXTRA = 3  # a built-in place gets at least this many found pictures
-PHOTO_PASS = 2  # raise to make every place go through the finder once more
+PHOTO_PASS = 4  # raise to make every place go through the finder once more
 PHOTO_MAGIC = ((b"\xff\xd8\xff", "jpg"), (b"\x89PNG\r\n\x1a\n", "png"),
                (b"GIF87a", "gif"), (b"GIF89a", "gif"))
 PHOTO_MIME = {"jpg": "image/jpeg", "png": "image/png", "gif": "image/gif", "webp": "image/webp"}
@@ -630,11 +634,17 @@ def photo_key(url):
     Image services hand out one photo in several sizes and formats that differ
     only in the query string (?format=webp&w=500), so the query is ignored when
     the path itself names an image file.
+
+    A file named by a 32-digit content hash is the same photo on any host (an
+    image proxy and the site behind it).
     """
     try:
         parts = urllib.parse.urlsplit(url)
     except ValueError:
         return url
+    name = parts.path.rsplit("/", 1)[-1]
+    if CONTENT_NAME.fullmatch(name):
+        return name.lower()  # named after its content: the same file whichever host serves it
     if IMAGE_EXT.search(parts.path):
         return parts.netloc.lower() + parts.path
     return url
@@ -680,25 +690,30 @@ def page_pictures(url):
 
 
 def photo_pages(place):
-    """Ask the lookup agent for pages about a place. [] when it is off or fails."""
+    """Ask the lookup agent for pages about a place: [] when it is off, None
+    when it gave no usable answer."""
     if not LOOKUP_ENABLED:
         return []
     try:
         text = agent_reply(PHOTO_PROMPT.replace("{area}", clean_text(place.get("area"), 100))
                            .replace("{name}", clean_text(place.get("name"), 120)))
         pages = json.loads(text[text.find("{"):text.rfind("}") + 1])["pages"]
+        if not isinstance(pages, list):
+            return None
         return [page for page in pages if isinstance(page, str)
                 and page.startswith("https://") and len(page) <= 500][:10]
     except Exception:
-        return []
+        return None
 
 
-def find_photos(place, limit=MAX_PHOTOS, have=(), search=True):
+def find_photos(place, limit=MAX_PHOTOS, have=(), search=True, more=(), status=None):
     """Local copies of up to `limit` pictures of a place, as [{"url", "credit"}].
 
     `have` holds the pictures the place already shows (links or local paths),
-    so that none is added a second time. With `search` off the lookup agent is
-    not asked: only the place's own picture link and source page are used.
+    so that none is added a second time. `more` lists pictures picked by hand,
+    as [{"url", "credit"}]; they are copied first. With `search` off the lookup
+    agent is not asked. `status`, when given, gets "answered": False if the
+    agent was asked and gave no usable answer.
     """
     found = []
     if limit <= 0:
@@ -717,6 +732,8 @@ def find_photos(place, limit=MAX_PHOTOS, have=(), search=True):
     photo = place.get("photo") or ""
     if photo.startswith("https://"):
         keep(photo, source, any_format=True, min_side=0)
+    for picture in more:
+        keep(picture["url"], picture.get("credit") or "")
     read = []  # (page, pictures inside it), in the order the pages were read
     tried = set()
 
@@ -728,8 +745,11 @@ def find_photos(place, limit=MAX_PHOTOS, have=(), search=True):
 
     if source:
         read_page(source)
+    answered = not search
     for _ in range(2 if search else 0):  # results vary: ask once more when the first answer led nowhere
-        for page in photo_pages(place):
+        pages = photo_pages(place)
+        answered = answered or pages is not None
+        for page in pages or []:
             if len(found) >= limit:
                 break
             if page not in tried:
@@ -745,6 +765,8 @@ def find_photos(place, limit=MAX_PHOTOS, have=(), search=True):
             before = len(found)
             keep(image_url, page, min_side=MIN_INSIDE_SIDE)
             taken += len(found) - before
+    if status is not None:
+        status["answered"] = answered
     return found
 
 
@@ -762,19 +784,24 @@ def store_photos(place_id):
         return
     place = json.loads(row[0])
     have = [photo for photo in listed_photos(place) if photo["url"].startswith("/photos/")]
-    found = find_photos(place, MAX_PHOTOS - len(have), {photo["url"] for photo in have})
+    status = {}
+    found = find_photos(place, MAX_PHOTOS - len(have), {photo["url"] for photo in have},
+                        status=status)
     photos = have + found
-    if not photos:
+    answered = status.get("answered", True)
+    if not photos and not (answered and LOOKUP_ENABLED):
         return  # nothing yet: the spot is tried again when the app next starts
-    place["photo"], place["credit"] = photos[0]["url"], photos[0]["credit"]
-    place["photos"] = photos[1:]
-    place["photo_pass"] = PHOTO_PASS
+    if photos:
+        place["photo"], place["credit"] = photos[0]["url"], photos[0]["credit"]
+        place["photos"] = photos[1:]
+    if answered:  # without an answer from the agent the spot is tried again at the next start
+        place["photo_pass"] = PHOTO_PASS
     with connect() as db:
         db.execute("UPDATE custom SET data = ? WHERE id = ?", (json.dumps(place), place_id))
 
 
 def store_catalog_photos(place_id):
-    """Take extra pictures for a built-in place from its own source page.
+    """Copy extra pictures for a built-in place: the hand-picked ones, then its source page's.
 
     They are shown after the catalog's own. The lookup agent is not asked: a
     pass over the whole catalog would keep it busy for about an hour.
@@ -784,7 +811,8 @@ def store_catalog_photos(place_id):
     area = ", ".join(part for part in (place.get("address"), place.get("area")) if part)
     found = find_photos({"name": place["name"], "area": area, "source": place.get("source") or ""},
                         max(MIN_CATALOG_EXTRA, MAX_PHOTOS - len(listed)),
-                        {photo["url"] for photo in listed}, search=False)
+                        {photo["url"] for photo in listed}, search=False,
+                        more=MORE.get(place_id, []))
     if found:  # nothing found: no row, so the place is tried again at the next start
         with connect() as db:
             db.execute("INSERT OR REPLACE INTO catalog_photos VALUES (?, ?, ?)",
@@ -802,9 +830,10 @@ def queue_photos(place_id):
 def queue_missing_photos():
     """Queue the places the finder still owes pictures (runs at start).
 
-    Added spots: those without a local picture, and those last handled by an
-    older finder. Built-in places: those without extra pictures from the
-    current finder, unless someone removed the place from the list.
+    Added spots: those the current finder has not finished (new, handled by an
+    older finder, or left without an answer from the agent). Built-in places:
+    those without extra pictures from the current finder, unless someone
+    removed the place from the list.
     """
     with connect() as db:
         rows = db.execute("SELECT id, data FROM custom").fetchall()
@@ -813,8 +842,7 @@ def queue_missing_photos():
         hidden = {row[0] for row in db.execute("SELECT id FROM trip WHERE hidden = 1")}
     for place_id, data in rows:
         place = json.loads(data)
-        if (not (place.get("photo") or "").startswith("/photos/")
-                or place.get("photo_pass") != PHOTO_PASS):
+        if place.get("photo_pass") != PHOTO_PASS:
             queue_photos(place_id)
     for place in PLACES:
         if place["id"] not in done and place["id"] not in hidden:
