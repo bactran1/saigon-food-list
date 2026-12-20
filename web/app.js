@@ -214,14 +214,96 @@ function moveViewer(direction) {
   viewerTrack.scrollTo({left: next * viewerTrack.clientWidth, behavior: 'smooth'});
 }
 
+// Swipe up or down on a picture to close the viewer, the way photo apps do:
+// the picture follows the finger, the page shows through, and letting go
+// either sends the picture off the screen or lets it settle back.
+const viewerSwipe = {id: null, x: 0, y: 0, dy: 0, at: 0, speed: 0, vertical: false, moved: false, turn: 0};
+
+function setViewerDrag(dy) {
+  const travel = Math.min(Math.abs(dy) / (viewerTrack.clientHeight || 1), 1);
+  viewer.style.setProperty('--viewer-drag', dy + 'px');
+  viewer.style.setProperty('--viewer-scale', String(1 - travel * 0.18));
+  viewer.style.setProperty('--viewer-dim', String(1 - Math.min(travel * 1.6, 1)));
+}
+
+function clearViewerDrag() {
+  viewer.classList.remove('dragging', 'settling', 'leaving');
+  ['--viewer-drag', '--viewer-scale', '--viewer-dim'].forEach(name => viewer.style.removeProperty(name));
+}
+
+function endViewerSwipe(close) {
+  const swipe = viewerSwipe;
+  if (swipe.id === null) return;
+  if (viewerTrack.hasPointerCapture(swipe.id)) viewerTrack.releasePointerCapture(swipe.id);
+  swipe.id = null;
+  if (!swipe.vertical) return;
+  swipe.vertical = false;
+  viewer.classList.remove('dragging');
+  if (close) {
+    viewer.classList.add('leaving');
+    viewer.style.setProperty('--viewer-drag', (swipe.dy < 0 ? -1 : 1) * viewer.clientHeight + 'px');
+    viewer.style.setProperty('--viewer-dim', '0');
+    setTimeout(() => { if (viewer.classList.contains('leaving')) viewer.close(); }, 200);
+  } else {
+    const turn = swipe.turn;
+    viewer.classList.add('settling');
+    setViewerDrag(0);
+    setTimeout(() => { if (swipe.turn === turn && viewer.classList.contains('settling')) clearViewerDrag(); }, 280);
+  }
+}
+
+viewerTrack.addEventListener('pointerdown', event => {
+  if (event.pointerType === 'mouse' || viewer.classList.contains('leaving')) return;
+  if (!event.isPrimary) { endViewerSwipe(false); return; }  // a second finger: that is a pinch
+  Object.assign(viewerSwipe, {id: event.pointerId, x: event.clientX, y: event.clientY, dy: 0,
+    at: event.timeStamp, speed: 0, vertical: false, moved: false, turn: viewerSwipe.turn + 1});
+});
+
+viewerTrack.addEventListener('pointermove', event => {
+  const swipe = viewerSwipe;
+  if (event.pointerId !== swipe.id) return;
+  if (!swipe.vertical) {
+    const dx = event.clientX - swipe.x, dy = event.clientY - swipe.y;
+    if (Math.abs(dy) < 10 || Math.abs(dy) < Math.abs(dx) * 1.5) return;
+    swipe.vertical = swipe.moved = true;
+    swipe.y = event.clientY;  // start from here, so the picture does not jump
+    swipe.at = event.timeStamp;
+    viewerTrack.setPointerCapture(event.pointerId);
+    viewer.classList.remove('settling');
+    viewer.classList.add('dragging');
+  }
+  const dy = event.clientY - swipe.y;
+  const elapsed = event.timeStamp - swipe.at;
+  if (elapsed > 0) swipe.speed = 0.7 * (dy - swipe.dy) / elapsed + 0.3 * swipe.speed;
+  swipe.dy = dy;
+  swipe.at = event.timeStamp;
+  setViewerDrag(dy);
+});
+
+viewerTrack.addEventListener('pointerup', event => {
+  const swipe = viewerSwipe;
+  if (event.pointerId !== swipe.id) return;
+  if (event.timeStamp - swipe.at > 80) swipe.speed = 0;  // the finger rested before lifting
+  const far = Math.abs(swipe.dy) > Math.min(140, viewerTrack.clientHeight * 0.22);
+  const flick = Math.abs(swipe.speed) > 0.45 && Math.abs(swipe.dy) > 24 &&
+    Math.sign(swipe.speed) === Math.sign(swipe.dy);
+  endViewerSwipe(swipe.vertical && (far || flick));
+});
+
+viewerTrack.addEventListener('pointercancel', event => {
+  if (event.pointerId === viewerSwipe.id) endViewerSwipe(false);
+});
+
 function openViewer(title, photos, index) {
   if (!photos.length) return;
+  clearViewerDrag();
   viewerPhotos = [...photos];
   byId('viewer-title').textContent = title;
   viewerTrack.replaceChildren(...viewerPhotos.map(photo => {
     const slide = element('div', '', 'viewer-slide');
     const image = element('img');
     image.alt = title + ' — photo';
+    image.draggable = false;
     image.addEventListener('error', () => {
       const at = viewerPhotos.indexOf(photo);
       if (at < 0) return;
@@ -250,12 +332,14 @@ viewer.addEventListener('keydown', event => {
 });
 // A click on the dark area around the picture closes the viewer.
 viewer.addEventListener('click', event => {
+  if (viewerSwipe.moved) { viewerSwipe.moved = false; return; }  // the end of a swipe is not a tap
   if (event.target === viewer || event.target === viewerTrack ||
       event.target.classList.contains('viewer-slide')) viewer.close();
 });
 viewer.addEventListener('close', () => {
   viewerPhotos = [];
   viewerTrack.replaceChildren();
+  clearViewerDrag();
 });
 
 /* ————— star rating ————— */

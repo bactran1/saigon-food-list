@@ -108,16 +108,21 @@ picture the card already has is not added.
 The app stores its own copy of each picture in the data volume (`photos/`
 next to the database), so they stay when Instagram or Facebook links expire.
 Each picture links back to the page it came from. Spots saved before this
-version are filled in when the container starts. Without Ask Hermes only the
-first two sources are used, so a spot added from a Google Maps link or typed
-in by hand keeps the illustration.
+version are filled in when the container starts. A spot counts as finished
+once the agent has answered for it; if the agent could not be reached, the
+spot is tried again at the next start. Without Ask Hermes only the first two
+sources are used, so a spot added from a Google Maps link or typed in by
+hand keeps the illustration.
 
-The built-in places get extra pictures from their own source page, once, in the
-background after the app starts. The agent is not asked for them, so this works
-without Ask Hermes. Places people add always go first.
+The built-in places get extra pictures once, in the background after the app
+starts: first the pictures picked by hand for a place (its `more` list in
+`places.json`, each a picture address and the page it comes from), then those
+of its own source page. The agent is not asked for them, so this works without
+Ask Hermes. Places people add always go first.
 
-Tap a picture to open it full screen and swipe, or use the arrow keys, to see
-the others. A picture whose link no longer works is left out of the card.
+Tap a picture to open it full screen and swipe sideways, or use the arrow keys,
+to see the others. Swipe up or down, press Esc or tap the dark area to close
+it. A picture whose link no longer works is left out of the card.
 
 ## Ask Hermes (optional)
 
